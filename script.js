@@ -78,10 +78,13 @@ document.querySelectorAll('.rent-buy button').forEach(button => {
   });
 });
 
-document.querySelector('.search').addEventListener('click', event => {
-  event.preventDefault();
-  event.currentTarget.animate([{transform:'scale(1)'},{transform:'scale(.86)'},{transform:'scale(1)'}],{duration:260});
-});
+const searchButton = document.querySelector('.search');
+if (searchButton) {
+  searchButton.addEventListener('click', event => {
+    event.preventDefault();
+    event.currentTarget.animate([{transform:'scale(1)'},{transform:'scale(.86)'},{transform:'scale(1)'}],{duration:260});
+  });
+}
 
 const testimonialSlides = [...document.querySelectorAll('.testimonial-slide')];
 const testimonialCount = document.querySelector('.testimonial-count');
@@ -117,5 +120,13 @@ document.querySelectorAll('.subscribe-form, .footer-subscribe-form').forEach(for
     event.preventDefault();
     form.querySelector('.subscribe-status, .footer-form-status').textContent =
       'Email sign-ups are not connected yet. Your email has not been saved.';
+  });
+});
+
+document.querySelectorAll('.contact-form').forEach(form => {
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    form.querySelector('.contact-form-status').textContent =
+      'This demo contact form is not connected. Your message has not been sent or saved.';
   });
 });
