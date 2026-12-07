@@ -652,7 +652,7 @@ html{scroll-behavior:smooth}
   .contact>.sign-in{display:none}
 }
 @media(max-width:570px){
-  .info-page .info-header-banner{height:360px;min-height:360px;border-radius:0 0 20px 20px}
+  .info-page .info-header-banner{height:430px;min-height:430px;border-radius:0 0 20px 20px}
   .info-page .info-header-banner .nav{height:61px}
   .info-page .info-header-copy{top:91px;width:calc(100% - 28px)}
   .info-page .info-header-copy .places{max-width:100%;gap:6px;padding:3px 7px 3px 4px;font-size:9px;white-space:nowrap}
