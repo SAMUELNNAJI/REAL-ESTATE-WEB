@@ -392,7 +392,7 @@
 .subscribe-input-wrap button span{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(255,255,255,.65);border-radius:50%;font-size:19px}
 .subscribe-note{display:block;margin:11px 0 0 15px;color:#d0d0d0;font-size:10px}
 .subscribe-status{min-height:16px;margin:8px 15px 0;color:#fff;font-size:11px}
-@media(max-width:700px){.subscribe-section{padding:0 16px 54px}.subscribe-card{grid-template-columns:1fr;gap:26px;min-height:0;padding:33px 23px;border-radius:22px;background-position:60% center}.subscribe-copy>.eyebrow{margin-bottom:13px}.subscribe-copy h2{font-size:35px;letter-spacing:-2px}.subscribe-copy h2 i{font-size:34px}.subscribe-copy>p:last-child{margin-top:13px;font-size:12px}.subscribe-input-wrap{gap:4px;padding:5px}.subscribe-input-wrap input{padding:0 9px;font-size:12px}.subscribe-input-wrap button{gap:7px;padding-left:13px;font-size:11px}.subscribe-input-wrap button span{width:30px;height:30px}.subscribe-note{margin-left:8px}}
+@media(max-width:700px){.subscribe-section{padding:0 16px 54px}.subscribe-card{grid-template-columns:minmax(0,1fr);gap:26px;min-height:0;padding:33px 23px;border-radius:22px;background-position:60% center}.subscribe-copy,.subscribe-form{min-width:0}.subscribe-copy>.eyebrow{margin-bottom:13px}.subscribe-copy h2{font-size:35px;letter-spacing:-2px}.subscribe-copy h2 i{font-size:34px}.subscribe-copy>p:last-child{margin-top:13px;font-size:12px}.subscribe-input-wrap{gap:4px;padding:5px}.subscribe-input-wrap input{padding:0 9px;font-size:12px}.subscribe-input-wrap button{gap:7px;padding-left:13px;font-size:11px}.subscribe-input-wrap button span{width:30px;height:30px}.subscribe-note{margin-left:8px}}
 
 .get-started{position:relative;display:grid;place-items:center;min-height:500px;padding:65px 24px;overflow:hidden;background:linear-gradient(90deg,rgba(8,10,12,.87),rgba(8,10,12,.72)),url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=90") center 56%/cover no-repeat;color:#fff;text-align:center}
 .get-started:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 10%,rgba(0,0,0,.4) 100%);pointer-events:none}
@@ -914,3 +914,9 @@ html{scroll-behavior:smooth}
 .home-specs .ui-icon{width:1em;height:1em}
 
 @media(min-width:1001px){.contact .chat{display:none}}
+
+@media(max-width:360px){
+  .subscribe-input-wrap{flex-wrap:wrap}
+  .subscribe-input-wrap input{flex:1 1 100%;height:34px;padding:0 10px}
+  .subscribe-input-wrap button{margin-left:auto}
+}
