@@ -247,7 +247,7 @@ if (propertyFilters.length && propertyGrid) {
       const propertyName = button.closest('.home-card').querySelector('.home-details h3').textContent.trim();
       button.setAttribute('aria-pressed', String(saved));
       button.setAttribute('aria-label', `${saved ? 'Remove' : 'Save'} ${propertyName}${saved ? ' from saved homes' : ''}`);
-      button.textContent = saved ? '♥' : '♡';
+      button.querySelector('use').setAttribute('href', `icons.svg#heart${saved ? '-filled' : ''}`);
       savedCount.textContent = String(propertyGrid.querySelectorAll('.property-save[aria-pressed="true"]').length);
     });
   });

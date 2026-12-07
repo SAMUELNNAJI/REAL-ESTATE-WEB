@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+  
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,23 +11,24 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
   </head>
+
   <body class="info-page">
     <div class="info-header-shell">
       <section class="hero info-header-banner">
         <nav class="nav">
-          <a class="brand" href="index.html"><span class="home-icon">⌂</span><b>Norvel</b><em>Estates</em></a>
+          <a class="brand" href="index.html"><span class="home-icon"><svg class="ui-icon icon-house" aria-hidden="true" focusable="false"><use href="icons.svg#house"></use></svg></span><b>Norvel</b><em>Estates</em></a>
           <div class="links"><a href="index.html">Home</a><a href="properties.html">Properties</a><a href="index.html#cities">Cities</a><a href="about.html">About</a></div>
-          <div class="contact"><a class="get-in-touch" href="contact.html" aria-current="page">Get in Touch</a><a class="sign-in" href="signin.html"><svg class="sign-in-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"></circle><path d="M2.5 14c.4-2.8 2.4-4.3 5.5-4.3s5.1 1.5 5.5 4.3"></path></svg><span>Sign In</span></a><button class="chat" type="button" aria-label="Open navigation menu" aria-expanded="false"></button></div>
+          <div class="contact"><a class="get-in-touch" href="contact.html" aria-current="page">Get in Touch</a><a class="sign-in" href="signin.html"><svg class="sign-in-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"></circle><path d="M2.5 14c.4-2.8 2.4-4.3 5.5-4.3s5.1 1.5 5.5 4.3"></path></svg><span>Sign In</span></a><button class="chat" type="button" aria-label="Open navigation menu" aria-expanded="false"><svg class="ui-icon icon-menu" aria-hidden="true" focusable="false"><use href="icons.svg#menu"></use></svg><svg class="ui-icon icon-close" aria-hidden="true" focusable="false"><use href="icons.svg#close"></use></svg></button></div>
           <div class="mobile-menu" aria-label="Mobile navigation">
             <a href="index.html">Home</a><a href="properties.html">Properties</a><a href="index.html#cities">Cities</a><a href="about.html">About</a>
-            <a class="menu-contact" href="contact.html" aria-current="page">Get in Touch <span>→</span></a><a class="menu-signin" href="signin.html"><svg class="menu-signin-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"></circle><path d="M2.5 14c.4-2.8 2.4-4.3 5.5-4.3s5.1 1.5 5.5 4.3"></path></svg><span>Sign In</span></a>
+            <a class="menu-contact" href="contact.html" aria-current="page">Get in Touch <span><svg class="ui-icon icon-arrow-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-right"></use></svg></span></a><a class="menu-signin" href="signin.html"><svg class="menu-signin-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"></circle><path d="M2.5 14c.4-2.8 2.4-4.3 5.5-4.3s5.1 1.5 5.5 4.3"></path></svg><span>Sign In</span></a>
           </div>
         </nav>
         <div class="hero-copy info-header-copy">
           <p class="places"><strong>PORT HARCOURT</strong><span>Talk to our local team</span></p>
           <h1>Tell us what home means <i>to you.</i></h1>
           <p>Questions about a listing, neighbourhood or viewing? Let us know what you’re looking for.</p>
-          <a class="find-btn info-header-find" href="#contact-form">Get in touch <span>↓</span></a>
+          <a class="find-btn info-header-find" href="#contact-form">Get in touch <span><svg class="ui-icon icon-arrow-down" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-down"></use></svg></span></a>
         </div>
       </section>
     </div>
@@ -40,15 +42,15 @@
       <div class="contact-layout">
         <div class="contact-details">
           <article class="contact-card">
-            <span class="contact-card-icon">⌂</span>
+            <span class="contact-card-icon"><svg class="ui-icon icon-house" aria-hidden="true" focusable="false"><use href="icons.svg#house"></use></svg></span>
             <div><h3>Property enquiries</h3><p>Tell us what you’re looking for and the Port Harcourt areas you have in mind.</p></div>
           </article>
           <article class="contact-card">
-            <span class="contact-card-icon">↗</span>
+            <span class="contact-card-icon"><svg class="ui-icon icon-arrow-up-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-up-right"></use></svg></span>
             <div><h3>Viewing requests</h3><p>Ask about arranging a private viewing for a home that caught your eye.</p></div>
           </article>
           <article class="contact-card contact-location">
-            <span class="contact-card-icon">◎</span>
+            <span class="contact-card-icon"><svg class="ui-icon icon-target" aria-hidden="true" focusable="false"><use href="icons.svg#target"></use></svg></span>
             <div><h3>Our focus</h3><p>Port Harcourt, Rivers State<br />Nigeria</p></div>
           </article>
         </div>
@@ -68,7 +70,7 @@
             </select>
           </label>
           <label>Your message<textarea rows="5" placeholder="Tell us a little about what you need" required></textarea></label>
-          <button type="submit">Send message <span>→</span></button>
+          <button type="submit">Send message <span><svg class="ui-icon icon-arrow-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-right"></use></svg></span></button>
           <p class="contact-form-status" role="status" aria-live="polite"></p>
           <small>This is a demonstration form and is not connected to an inbox. Your message will not be sent or stored. See our <a href="privacy.html">Privacy Policy</a>.</small>
         </form>
@@ -78,7 +80,7 @@
     <footer class="site-footer info-footer" id="site-footer">
       <div class="footer-panel">
         <div class="footer-brand-block">
-          <a class="brand footer-brand" href="index.html"><span class="home-icon">⌂</span><b>Norvel</b><em>Estates</em></a>
+          <a class="brand footer-brand" href="index.html"><span class="home-icon"><svg class="ui-icon icon-house" aria-hidden="true" focusable="false"><use href="icons.svg#house"></use></svg></span><b>Norvel</b><em>Estates</em></a>
           <p>Boutique real estate for Port Harcourt. Explore curated homes across Rivers State, from Old GRA to Woji.</p>
           <form class="footer-subscribe-form">
             <label class="visually-hidden" for="footer-email">Your email for new listings</label>
