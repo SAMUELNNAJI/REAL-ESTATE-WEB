@@ -912,3 +912,5 @@ html{scroll-behavior:smooth}
 .hero.menu-open .contact .chat{color:#fff}
 .contact .chat:after{content:none;display:none}
 .home-specs .ui-icon{width:1em;height:1em}
+
+@media(min-width:1001px){.contact .chat{display:none}}
