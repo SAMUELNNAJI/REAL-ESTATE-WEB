@@ -130,3 +130,125 @@ document.querySelectorAll('.contact-form').forEach(form => {
       'This demo contact form is not connected. Your message has not been sent or saved.';
   });
 });
+
+document.querySelectorAll('.auth-form').forEach(form => {
+  const status = form.querySelector('.auth-form-status');
+  const passwordFields = form.querySelectorAll('input[type="password"]');
+  const [password, confirmation] = passwordFields;
+
+  if (confirmation) {
+    [password, confirmation].forEach(field => field.addEventListener('input', () => {
+      confirmation.setCustomValidity('');
+      status.textContent = '';
+    }));
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (form.dataset.authMode === 'signup' && password.value !== confirmation.value) {
+      confirmation.setCustomValidity('Passwords must match.');
+      confirmation.reportValidity();
+      status.textContent = 'Passwords do not match.';
+      return;
+    }
+
+    status.textContent = form.dataset.authMode === 'signup'
+      ? 'Demo only: account creation is not enabled yet.'
+      : 'Demo only: sign-in is not enabled yet.';
+  });
+});
+
+const propertyFilters = document.querySelectorAll('.property-filters [data-filter]');
+const propertyGrid = document.querySelector('.property-grid');
+if (propertyFilters.length && propertyGrid) {
+  const propertyCards = [...propertyGrid.querySelectorAll('.home-card')];
+  const propertySearch = document.querySelector('#property-search');
+  const visibleCount = document.querySelector('[data-visible-count]');
+  const rangeStart = document.querySelector('[data-range-start]');
+  const rangeEnd = document.querySelector('[data-range-end]');
+  const homeLabel = document.querySelector('[data-home-label]');
+  const emptyMessage = document.querySelector('.properties-empty');
+  const pagination = document.querySelector('.property-pagination');
+  const pageNumbers = document.querySelector('.property-page-numbers');
+  const previousPage = document.querySelector('.property-page-prev');
+  const nextPage = document.querySelector('.property-page-next');
+  const pageSize = 4;
+  let currentPage = 1;
+  const updateProperties = () => {
+    const filter = document.querySelector('.property-filters .active').dataset.filter;
+    const query = propertySearch.value.trim().toLowerCase();
+    const filteredCards = propertyCards.filter(card => {
+      const matchesFilter = filter === 'all' || card.dataset.category === filter;
+      return matchesFilter && card.textContent.toLowerCase().includes(query);
+    });
+    const pageCount = Math.max(1, Math.ceil(filteredCards.length / pageSize));
+    currentPage = Math.min(currentPage, pageCount);
+    const firstItem = filteredCards.length ? (currentPage - 1) * pageSize : 0;
+    const lastItem = Math.min(firstItem + pageSize, filteredCards.length);
+    propertyCards.forEach(card => {
+      const filteredIndex = filteredCards.indexOf(card);
+      card.hidden = filteredIndex < firstItem || filteredIndex >= lastItem;
+    });
+    visibleCount.textContent = String(filteredCards.length);
+    rangeStart.textContent = String(filteredCards.length ? firstItem + 1 : 0);
+    rangeEnd.textContent = String(lastItem);
+    homeLabel.textContent = filteredCards.length === 1 ? 'home' : 'homes';
+    emptyMessage.hidden = filteredCards.length !== 0;
+    pagination.hidden = pageCount <= 1;
+    previousPage.disabled = currentPage === 1;
+    nextPage.disabled = currentPage === pageCount;
+    pageNumbers.replaceChildren();
+    for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = String(pageNumber);
+      button.setAttribute('aria-label', `Page ${pageNumber}`);
+      if (pageNumber === currentPage) {
+        button.classList.add('active');
+        button.setAttribute('aria-current', 'page');
+      }
+      button.addEventListener('click', () => {
+        currentPage = pageNumber;
+        updateProperties();
+      });
+      pageNumbers.append(button);
+    }
+  };
+  propertyFilters.forEach(button => {
+    button.addEventListener('click', () => {
+      currentPage = 1;
+      propertyFilters.forEach(filter => {
+        const selected = filter === button;
+        filter.classList.toggle('active', selected);
+        filter.setAttribute('aria-pressed', String(selected));
+      });
+      updateProperties();
+    });
+  });
+  propertySearch.addEventListener('input', () => {
+    currentPage = 1;
+    updateProperties();
+  });
+  previousPage.addEventListener('click', () => {
+    currentPage -= 1;
+    updateProperties();
+  });
+  nextPage.addEventListener('click', () => {
+    currentPage += 1;
+    updateProperties();
+  });
+  updateProperties();
+
+  const saveButtons = propertyGrid.querySelectorAll('.property-save');
+  const savedCount = document.querySelector('[data-saved-count]');
+  saveButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const saved = button.getAttribute('aria-pressed') !== 'true';
+      const propertyName = button.closest('.home-card').querySelector('.home-details h3').textContent.trim();
+      button.setAttribute('aria-pressed', String(saved));
+      button.setAttribute('aria-label', `${saved ? 'Remove' : 'Save'} ${propertyName}${saved ? ' from saved homes' : ''}`);
+      button.textContent = saved ? '♥' : '♡';
+      savedCount.textContent = String(propertyGrid.querySelectorAll('.property-save[aria-pressed="true"]').length);
+    });
+  });
+}

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Sign in to your Norvel Estates account." />
+    <title>Sign In | Norvel Estates</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="info-page">
+    <div class="info-header-shell">
+      <section class="hero info-header-banner">
+        <nav class="nav">
+          <a class="brand" href="index.html"><span class="home-icon">⌂</span><b>Norvel</b><em>Estates</em></a>
+          <div class="links"><a href="index.html">Home</a><a href="properties.html">Properties</a><a href="index.html#cities">Cities</a><a href="about.html">About</a></div>
+          <div class="contact"><a class="get-in-touch" href="contact.html">Get in Touch</a><a class="sign-in" href="signin.html" aria-current="page"><svg class="sign-in-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"></circle><path d="M2.5 14c.4-2.8 2.4-4.3 5.5-4.3s5.1 1.5 5.5 4.3"></path></svg><span>Sign In</span></a><button class="chat" type="button" aria-label="Open navigation menu" aria-expanded="false"></button></div>
+          <div class="mobile-menu" aria-label="Mobile navigation">
+            <a href="index.html">Home</a><a href="properties.html">Properties</a><a href="index.html#cities">Cities</a><a href="about.html">About</a>
+            <a class="menu-contact" href="contact.html">Get in Touch <span>→</span></a><a class="menu-signin" href="signin.html" aria-current="page"><svg class="menu-signin-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"></circle><path d="M2.5 14c.4-2.8 2.4-4.3 5.5-4.3s5.1 1.5 5.5 4.3"></path></svg><span>Sign In</span></a>
+          </div>
+        </nav>
+        <div class="hero-copy info-header-copy">
+          <p class="places"><strong>YOUR NORVEL ACCOUNT</strong><span>Welcome back</span></p>
+          <h1>Welcome back <i>home.</i></h1>
+          <p>Pick up your Port Harcourt property search right where you left off.</p>
+          <a class="find-btn info-header-find" href="#signin-form">Sign in <span>↓</span></a>
+        </div>
+      </section>
+    </div>
+
+    <main class="auth-main">
+      <aside class="auth-story">
+        <p class="eyebrow">made for your next move</p>
+        <h2>Find a home that feels like <i>your own.</i></h2>
+        <p>Local perspective, considered homes and a search shaped around the way you want to live.</p>
+        <div class="auth-story-tags"><span>Old GRA</span><span>Woji</span><span>GRA Phase 2</span></div>
+        <a href="properties.html">Explore homes <b>↗</b></a>
+      </aside>
+      <section class="auth-form-panel" aria-labelledby="auth-title">
+        <p class="eyebrow">member access</p>
+        <h2 id="auth-title">Sign in to Norvel</h2>
+        <p class="auth-form-intro">Welcome back. Enter your details to continue.</p>
+        <form class="auth-form" data-auth-mode="signin" id="signin-form">
+          <label>Email address<input type="email" autocomplete="email" placeholder="you@example.com" required /></label>
+          <label>Password<input type="password" autocomplete="current-password" placeholder="Enter your password" required /></label>
+          <div class="auth-form-options"><label><input type="checkbox" /> Remember me</label></div>
+          <button type="submit">Sign in <span>→</span></button>
+          <p class="auth-form-status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="auth-demo-note">Demo only: this form does not send or store your details.</p>
+        <p class="auth-switch">New to Norvel? <a href="signup.html">Create an account</a></p>
+        <p class="auth-legal">By continuing, you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer info-footer" id="site-footer">
+      <div class="footer-panel">
+        <div class="footer-brand-block">
+          <a class="brand footer-brand" href="index.html"><span class="home-icon">⌂</span><b>Norvel</b><em>Estates</em></a>
+          <p>Boutique real estate for Port Harcourt. Explore curated homes across Rivers State, from Old GRA to Woji.</p>
+          <form class="footer-subscribe-form">
+            <label class="visually-hidden" for="footer-email">Your email for new listings</label>
+            <div class="footer-email-wrap">
+              <input id="footer-email" type="email" placeholder="Your email" autocomplete="email" required />
+              <button type="submit">Get listings</button>
+            </div>
+            <p class="footer-form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+        <nav class="footer-column" aria-label="Explore">
+          <h2>Explore</h2>
+          <a href="index.html#featured-title">Featured homes</a>
+          <a href="index.html#cities">Browse locations</a>
+          <a href="properties.html">Collections</a>
+          <a href="contact.html#contact-form">Private viewings</a>
+          <a href="about.html">About Norvel</a>
+        </nav>
+        <nav class="footer-column" aria-label="Services">
+          <h2>Services</h2>
+          <a href="properties.html#properties-listings">Buy a home</a>
+          <a href="properties.html#properties-listings">Find a rental</a>
+          <a href="contact.html#contact-form">Work with an agent</a>
+          <a href="index.html#testimonials">Client stories</a>
+        </nav>
+        <div class="footer-column footer-office">
+          <h2>Office</h2>
+          <p>Port Harcourt<br />Rivers State, Nigeria</p>
+          <a href="contact.html">Contact our local team</a>
+          <a href="index.html#cities">Explore our neighbourhoods</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Norvel Estates. Port Harcourt homes, thoughtfully found.</p>
+        <nav aria-label="Legal">
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+        </nav>
+      </div>
+    </footer>
+    <script src="script.js"></script>
+  </body>
+</html>
