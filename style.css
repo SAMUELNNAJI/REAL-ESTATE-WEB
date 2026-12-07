@@ -771,3 +771,135 @@ html{scroll-behavior:smooth}
   .auth-form-panel>h2{font-size:28px}
   .auth-form-row{grid-template-columns:1fr;gap:0}
 }
+
+/* Improve mobile readability without changing heading scale. */
+@media(max-width:700px){
+  .hero-copy p:not(.places),
+  .info-page .info-header-copy>p:not(.places),
+  .destination-copy p,
+  .destination-intro>span,
+  .home-details>p,
+  .about-intro,
+  .benefits p,
+  .viewing-copy>span,
+  .tour-home p,
+  .subscribe-copy>p:last-child,
+  .get-started-content>p:not(.eyebrow),
+  .properties-intro,
+  .contact-heading>p:last-child,
+  .contact-card p,
+  .legal-copy p,
+  .auth-story>p:not(.eyebrow),
+  .auth-form-intro,
+  .footer-brand-block>p{
+    font-size:15px;
+  }
+
+  .hero-copy .find-btn,
+  .info-page .info-header-find,
+  .category-image b,
+  .property-category p,
+  .destination-top b,
+  .destination-copy small,
+  .destination-intro>p,
+  .destination-intro a,
+  .listing-toolbar>span,
+  .listing-tabs button,
+  .home-details header,
+  .home-details header em,
+  .home-details>small,
+  .home-specs span,
+  .home-details footer a,
+  .about-section>.eyebrow,
+  .viewing-copy>p,
+  .viewing-copy small,
+  .booking-card label,
+  .booking-card label span,
+  .booking-card .tour-options button,
+  .booking-card>small,
+  .tour-playback p span,
+  .testimonial-stats small,
+  .satisfaction-card>span,
+  .testimonial-person span,
+  .subscribe-form label,
+  .subscribe-input-wrap button,
+  .subscribe-note,
+  .get-started-actions a,
+  .footer-email-wrap button,
+  .footer-column a,
+  .footer-column p,
+  .property-filters button,
+  .property-pagination button,
+  .properties-count,
+  .lifestyle-head p,
+  .place-ticker b,
+  .info-section-heading>p:last-child,
+  .info-value-grid p,
+  .neighbourhood-tags span,
+  .legal-hero>p:last-child,
+  .contact-heading .eyebrow,
+  .contact-form label,
+  .contact-form button,
+  .contact-form-status,
+  .contact-form>small,
+  .auth-story>a,
+  .auth-form label,
+  .auth-form button,
+  .auth-form .auth-form-options label,
+  .auth-form .auth-terms,
+  .auth-form-status,
+  .auth-switch{
+    font-size:14px;
+  }
+
+  .places,
+  .hero-copy .places,
+  .info-page .info-header-copy .places,
+  .info-page .info-header-copy .places span,
+  .category-image b,
+  .destination-top b,
+  .destination-copy small,
+  .destination-intro>p,
+  .listing-toolbar>span,
+  .home-details header,
+  .home-details header em,
+  .home-details>small,
+  .home-specs span,
+  .booking-card label,
+  .auth-story-tags span{
+    font-size:13px;
+  }
+
+  .listing-info small{font-size:8px}
+  .listing-info strong{font-size:10px}
+  .listing-info p{font-size:9px}
+  .search-form label{font-size:11px}
+  .search-form select{font-size:12px}
+  .home-details footer strong{font-size:18px}
+  .home-details footer a{font-size:12px}
+  .benefits p{min-height:0}
+  .benefits strong,
+  .testimonial-stats small,
+  .satisfaction-card>span,
+  .testimonial-person span,
+  .subscribe-note,
+  .footer-form-status,
+  .footer-bottom p,
+  .footer-bottom a,
+  .footer-bottom span,
+  .legal-copy .legal-disclaimer,
+  .auth-demo-note,
+  .auth-legal{font-size:12px}
+  .info-page .info-header-copy>p:not(.places){line-height:1.5}
+  .legal-copy .legal-intro{font-size:16px}
+  .contact-form input,
+  .contact-form select,
+  .contact-form textarea,
+  .auth-form input:not([type=checkbox]),
+  .property-search input,
+  .subscribe-input-wrap input,
+  .footer-email-wrap input{font-size:15px}
+  .testimonial-person strong{font-size:14px}
+  .footer-column a,
+  .footer-column p{font-size:13px}
+}
