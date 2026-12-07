@@ -681,7 +681,7 @@ html{scroll-behavior:smooth}
   .nav:before{width:185px}
 }
 @media(max-width:570px){
-  .nav:before{width:140px}
+  .nav:before{width:120px}
 }
 
 .contact .sign-in{display:inline-flex;align-items:center;gap:7px}
