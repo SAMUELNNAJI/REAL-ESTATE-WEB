@@ -611,7 +611,7 @@ html{scroll-behavior:smooth}
 .info-page .info-header-copy>p:not(.places){max-width:640px;margin:0 auto 19px;font-size:14px;line-height:1.5}
 .info-page .info-header-find{margin-top:0}
 .info-page .info-header-banner .nav{height:69px}
-.contact .get-in-touch{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border:0;border-radius:24px;background:var(--orange);color:#fff;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
+.contact .get-in-touch{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border:0;border-radius:24px;background:var(--orange);color:#fff;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
 .contact .get-in-touch:hover{background:#e94a18}
 .legal-main{padding-top:55px}
 .contact-main{width:min(1120px,calc(100% - 48px));margin:0 auto;padding:70px 0 84px}
