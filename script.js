@@ -24,6 +24,28 @@ if (lifestyle && 'IntersectionObserver' in window) {
   lifestyle.classList.add('in-view');
 }
 
+const categoryList = document.querySelector('.category-list');
+const categoryButtons = document.querySelectorAll('.category-controls button');
+if (categoryList && categoryButtons.length === 2) {
+  const [previousCategory, nextCategory] = categoryButtons;
+  const updateCategoryControls = () => {
+    const maxScroll = categoryList.scrollWidth - categoryList.clientWidth;
+    previousCategory.disabled = categoryList.scrollLeft <= 1;
+    nextCategory.disabled = categoryList.scrollLeft >= maxScroll - 1;
+  };
+  const scrollCategories = direction => {
+    const firstCategory = categoryList.querySelector('.property-category');
+    if (!firstCategory) return;
+    const gap = parseFloat(getComputedStyle(categoryList).gap) || 0;
+    categoryList.scrollBy({ left: direction * (firstCategory.getBoundingClientRect().width + gap), behavior: 'auto' });
+  };
+  previousCategory.addEventListener('click', () => scrollCategories(-1));
+  nextCategory.addEventListener('click', () => scrollCategories(1));
+  categoryList.addEventListener('scroll', updateCategoryControls, { passive: true });
+  window.addEventListener('resize', updateCategoryControls);
+  updateCategoryControls();
+}
+
 const listingGrid = document.querySelector('.listing-grid');
 if (listingGrid && 'IntersectionObserver' in window) {
   listingGrid.classList.add('reveal-pending');
@@ -34,6 +56,18 @@ if (listingGrid && 'IntersectionObserver' in window) {
   }, { threshold: .12 }).observe(listingGrid);
 } else if (listingGrid) {
   listingGrid.classList.add('in-view');
+}
+
+const destinationGrid = document.querySelector('.destination-grid');
+if (destinationGrid && 'IntersectionObserver' in window) {
+  destinationGrid.classList.add('reveal-pending');
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    destinationGrid.classList.add('in-view');
+    observer.unobserve(destinationGrid);
+  }, { threshold: .12 }).observe(destinationGrid);
+} else if (destinationGrid) {
+  destinationGrid.classList.add('in-view');
 }
 
 document.querySelectorAll('.rent-buy button').forEach(button => {
