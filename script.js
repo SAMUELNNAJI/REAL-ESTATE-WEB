@@ -252,3 +252,57 @@ if (propertyFilters.length && propertyGrid) {
     });
   });
 }
+
+const blogGrid = document.querySelector('.blog-grid');
+const blogPagination = document.querySelector('.blog-pagination');
+if (blogGrid && blogPagination) {
+  const blogCards = [...blogGrid.querySelectorAll('.blog-card')];
+  const blogPageNumbers = blogPagination.querySelector('.blog-page-numbers');
+  const previousBlogPage = blogPagination.querySelector('.property-page-prev');
+  const nextBlogPage = blogPagination.querySelector('.property-page-next');
+  const blogPageStatus = document.querySelector('.blog-page-status');
+  const pageSize = 12;
+  let currentPage = 1;
+
+  const updateBlogPage = () => {
+    const pageCount = Math.max(1, Math.ceil(blogCards.length / pageSize));
+    currentPage = Math.min(currentPage, pageCount);
+    const firstItem = (currentPage - 1) * pageSize;
+    const lastItem = Math.min(firstItem + pageSize, blogCards.length);
+    blogCards.forEach((card, index) => {
+      card.hidden = index < firstItem || index >= lastItem;
+    });
+    blogPagination.hidden = pageCount <= 1;
+    previousBlogPage.disabled = currentPage === 1;
+    nextBlogPage.disabled = currentPage === pageCount;
+    blogPageStatus.textContent = blogCards.length
+      ? `Showing stories ${firstItem + 1}–${lastItem} of ${blogCards.length}`
+      : 'No stories available.';
+    blogPageNumbers.replaceChildren();
+
+    for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = String(pageNumber);
+      button.setAttribute('aria-label', `Page ${pageNumber}`);
+      if (pageNumber === currentPage) {
+        button.setAttribute('aria-current', 'page');
+      }
+      button.addEventListener('click', () => {
+        currentPage = pageNumber;
+        updateBlogPage();
+      });
+      blogPageNumbers.append(button);
+    }
+  };
+
+  previousBlogPage.addEventListener('click', () => {
+    currentPage -= 1;
+    updateBlogPage();
+  });
+  nextBlogPage.addEventListener('click', () => {
+    currentPage += 1;
+    updateBlogPage();
+  });
+  updateBlogPage();
+}
