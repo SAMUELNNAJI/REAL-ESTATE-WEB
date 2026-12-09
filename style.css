@@ -458,7 +458,7 @@
 .home-details footer strong{font-size:21px;letter-spacing:-1px;white-space:nowrap}
 .home-details footer a{gap:7px;padding:5px 5px 5px 13px;font-size:11px;white-space:nowrap}
 .home-details footer a b{width:35px;height:35px;color:var(--orange);font-size:17px}
-@media(max-width:850px){.listing-grid{grid-template-columns:1fr}}
+@media(max-width:1100px){.listing-grid{grid-template-columns:1fr}}
 @media(max-width:700px){.home-card{min-height:250px}.home-photo{margin:9px 0 9px 9px}.home-details{margin:9px 9px 9px 0;padding:13px 10px 58px}.home-details:before{inset:0 0 49px;border-radius:0 17px 17px 57px}.home-details header{padding-bottom:8px;font-size:10px}.home-details header em{padding:5px 8px;font-size:9px}.home-details h3{margin:12px 0 3px;font-size:18px;letter-spacing:-.8px}.home-details>p{margin:0 0 10px;font-size:10px}.home-specs{gap:4px}.home-specs span{gap:3px;font-size:9px}.home-specs i{width:21px;height:21px;font-size:10px}.home-details footer{left:10px;height:47px}.home-details footer strong{font-size:16px;letter-spacing:-.7px}.home-details footer strong small{font-size:9px}.home-details footer a{gap:5px;padding:4px 4px 4px 9px;font-size:9px}.home-details footer a b{width:30px;height:30px;font-size:14px}.home-photo>b{top:10px;left:10px;padding:6px 8px;font-size:9px}.home-photo button{top:10px;right:10px;width:32px;height:32px;font-size:19px}}
 
 html{scroll-behavior:smooth}
@@ -970,6 +970,7 @@ html{scroll-behavior:smooth}
 .blog-subscribe-section{padding:0 0 82px;background:transparent}
 .blog-subscribe-section .subscribe-card{grid-template-columns:1fr .95fr;min-height:270px}
 .blog-subscribe-section .subscribe-copy h2{font-size:38px}
+@media(max-width:1100px){.blog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:850px){
   .blog-featured{min-height:360px;margin:56px 0 70px}
   .blog-featured-copy{padding:32px 7%}
@@ -979,6 +980,10 @@ html{scroll-behavior:smooth}
   .blog-card-image{height:180px}
   .blog-card-content{padding:18px 16px 14px}
   .blog-card h3{font-size:17px}
+}
+@media(min-width:701px) and (max-width:1000px){
+  .viewing-feature{align-items:stretch;flex-direction:column;min-height:0;padding:40px 32px 125px}
+  .booking-card{position:relative;inset:auto;width:min(100%,520px);margin:28px auto 0}
 }
 @media(max-width:700px){
   .blog-main{width:calc(100% - 32px)}
@@ -1004,4 +1009,7 @@ html{scroll-behavior:smooth}
   .blog-section-heading h2{font-size:33px}
   .blog-grid{grid-template-columns:1fr}
   .blog-card-image{height:220px}
+}
+@media(min-width:701px) and (max-width:1000px){
+  .subscribe-card,.blog-subscribe-section .subscribe-card{grid-template-columns:minmax(0,1fr);gap:26px;min-height:0;padding:40px 7%}
 }
