@@ -306,3 +306,51 @@ if (blogGrid && blogPagination) {
   });
   updateBlogPage();
 }
+
+const backToTop = document.createElement('button');
+backToTop.className = 'back-to-top';
+backToTop.type = 'button';
+backToTop.setAttribute('aria-label', 'Back to top');
+backToTop.setAttribute('aria-hidden', 'true');
+backToTop.tabIndex = -1;
+backToTop.innerHTML = `
+  <span class="back-to-top-icon" aria-hidden="true">
+    <svg viewBox="0 0 48 48" focusable="false">
+      <circle class="back-to-top-track" cx="24" cy="24" r="20"></circle>
+      <circle class="back-to-top-progress" cx="24" cy="24" r="20"></circle>
+      <path d="M24 32V16m-7 7 7-7 7 7"></path>
+    </svg>
+  </span>
+  <span class="back-to-top-label">Back to top</span>
+`;
+document.body.append(backToTop);
+const backToTopProgress = backToTop.querySelector('.back-to-top-progress');
+
+let scrollUpdatePending = false;
+const updateBackToTop = () => {
+  const scrollableDistance = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = scrollableDistance > 0 ? window.scrollY / scrollableDistance : 0;
+  const boundedProgress = Math.min(progress, 1);
+  backToTopProgress.setAttribute('stroke-dashoffset', String(125.7 * (1 - boundedProgress)));
+  backToTop.classList.toggle('is-visible', window.scrollY > 420);
+  backToTop.setAttribute('aria-hidden', String(window.scrollY <= 420));
+  backToTop.tabIndex = window.scrollY > 420 ? 0 : -1;
+  scrollUpdatePending = false;
+};
+
+window.addEventListener('scroll', () => {
+  if (scrollUpdatePending) return;
+  scrollUpdatePending = true;
+  requestAnimationFrame(updateBackToTop);
+}, { passive: true });
+window.addEventListener('resize', updateBackToTop);
+updateBackToTop();
+
+backToTop.addEventListener('click', () => {
+  backToTop.blur();
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.scrollTo(0, 0);
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+});
