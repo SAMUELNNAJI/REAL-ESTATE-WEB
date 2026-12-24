@@ -1,0 +1,98 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="page-intro">
+  <div>
+    <p class="eyebrow">ACCESS GROUPS</p>
+    <h2>{% if form.instance.pk %}Edit{% else %}Create{% endif %} an access group.</h2>
+    <p class="welcome-copy">Name the group, choose what it can do, then assign team members to it.</p>
+  </div>
+</div>
+
+<form method="post" class="editor-form">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+
+  {# ── Section 1: Name ── #}
+  <section class="panel form-panel">
+    <div class="form-section-heading">
+      <span class="section-number">01</span>
+      <div>
+        <h3>Group name</h3>
+        <p>Give this group a clear name so it's easy to assign — e.g. "Blog Editors" or "Sales Agents".</p>
+      </div>
+    </div>
+    <div class="field-wrap group-name-field">
+      <label for="{{ form.name.id_for_label }}">Group name</label>
+      {{ form.name }}
+      {% for error in form.name.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+    </div>
+  </section>
+
+  {# ── Section 2: Permissions ── #}
+  <section class="panel form-panel">
+    <div class="form-section-heading">
+      <span class="section-number">02</span>
+      <div>
+        <h3>Permissions</h3>
+        <p>Every team member in this group inherits these permissions.</p>
+      </div>
+    </div>
+    {% if form.permissions.errors %}<div class="field-error">{{ form.permissions.errors }}</div>{% endif %}
+    <div class="permission-list">{{ form.permissions }}</div>
+  </section>
+
+  {# ── Section 3: Members ── #}
+  <section class="panel form-panel">
+    <div class="form-section-heading">
+      <span class="section-number">03</span>
+      <div>
+        <h3>Team members</h3>
+        <p>Select which team members belong to this group and inherit its permissions.</p>
+      </div>
+    </div>
+    {% if form.members.errors %}<div class="field-error">{{ form.members.errors }}</div>{% endif %}
+
+    {% if form.members.field.queryset.exists %}
+      <div class="member-picker" id="member-picker">
+        {% for choice in form.members %}
+          <label class="member-card" for="{{ choice.id_for_label }}">
+            <span class="member-card-avatar">{{ choice.choice_label|slice:":1"|upper }}</span>
+            <span class="member-card-info">
+              <strong>{{ choice.choice_label }}</strong>
+            </span>
+            {{ choice.tag }}
+            <span class="member-card-tick" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M4 10l4.5 4.5L16 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state" style="padding:28px 0">
+        <span class="empty-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <strong>No team members yet</strong>
+        <span>Add team members first, then assign them to groups.</span>
+        <a href="{% url 'admin:team_create' %}">Add a team member</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <div class="form-actions">
+    <a class="button button-quiet" href="{% url 'admin:group_list' %}">Cancel</a>
+    <button class="button button-primary" type="submit">{{ submit_label }}</button>
+  </div>
+</form>
+
+<script>
+  /* Sync checked state to card styling for initial page load */
+  document.querySelectorAll('.member-card input[type="checkbox"]').forEach(cb => {
+    const card = cb.closest('.member-card');
+    if (cb.checked) card.classList.add('member-card-checked');
+    cb.addEventListener('change', () => {
+      card.classList.toggle('member-card-checked', cb.checked);
+    });
+  });
+</script>
+{% endblock %}

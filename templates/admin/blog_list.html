@@ -1,0 +1,72 @@
+{% extends "admin/base.html" %}
+{% block page_actions %}{% if request.user.is_superuser or perms.homebuyer.add_blogpost %}<a class="button button-primary" href="{% url 'admin:blog_create' %}">＋ Write blog post</a>{% endif %}{% endblock %}
+{% block content %}
+  <div class="page-intro">
+    <div>
+      <p class="eyebrow">THE NORVEL JOURNAL</p>
+      <h2>Blog posts &amp; local guides</h2>
+      <p class="welcome-copy">Publish stories and neighbourhood guides directly to the public Blogs page.</p>
+    </div>
+  </div>
+  <section class="panel data-panel">
+    <form class="filter-bar" method="get">
+      <label class="filter-search"><span>⌕</span><input type="search" name="q" value="{{ search_query }}" placeholder="Search blog title or category"></label>
+      <button class="button button-secondary" type="submit">Search</button>
+      {% if search_query %}<a class="clear-link" href="{% url 'admin:blog_list' %}">Clear</a>{% endif %}
+    </form>
+    <div class="table-scroll">
+      <table class="listing-table full-table">
+        <thead>
+          <tr><th>Article</th><th>Category</th><th>Author</th><th>Status</th><th>Published</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for post in posts %}
+            <tr>
+              <td>
+                <a class="property-name" href="{% url 'admin:blog_update' post.pk %}">
+                  <span class="property-thumb"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+                  <span>
+                    <strong>{{ post.title }}</strong>
+                    <small>{{ post.read_time_minutes }} min read{% if post.featured %} · Featured{% endif %}</small>
+                  </span>
+                </a>
+              </td>
+              <td>{{ post.category }}</td>
+              <td>{{ post.author_name }}</td>
+              <td>
+                <span class="status-badge {% if post.published %}status-available{% else %}status-draft{% endif %}">
+                  {% if post.published %}Published{% else %}Draft{% endif %}
+                </span>
+              </td>
+              <td>{{ post.created_at|date:"d M Y" }}</td>
+              <td>
+                <div class="row-actions">
+                  {% if request.user.is_superuser or perms.homebuyer.change_blogpost %}<a class="row-action" href="{% url 'admin:blog_update' post.pk %}">Edit</a>{% endif %}
+                  {% if request.user.is_superuser or perms.homebuyer.delete_blogpost %}<a class="row-action row-danger" href="{% url 'admin:blog_delete' post.pk %}">Remove</a>{% endif %}
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <span class="empty-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+                  <strong>No blog posts yet</strong>
+                  <span>Write your first article to publish it on the Blogs page.</span>
+                  <a href="{% url 'admin:blog_create' %}">Write blog post</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if posts.has_other_pages %}
+      <nav class="pagination" aria-label="Blog pages">
+        {% if posts.has_previous %}<a href="?page={{ posts.previous_page_number }}&q={{ search_query|urlencode }}">← Previous</a>{% else %}<span class="disabled">← Previous</span>{% endif %}
+        <span>Page {{ posts.number }} of {{ posts.paginator.num_pages }}</span>
+        {% if posts.has_next %}<a href="?page={{ posts.next_page_number }}&q={{ search_query|urlencode }}">Next →</a>{% else %}<span class="disabled">Next →</span>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+{% endblock %}

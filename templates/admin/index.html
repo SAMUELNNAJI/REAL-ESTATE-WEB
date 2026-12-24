@@ -1,0 +1,66 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block content %}
+  <div class="welcome-row">
+    <div><p class="eyebrow">YOUR ESTATE, AT A GLANCE</p><h2>Good day, {{ request.user.get_short_name|default:request.user.username }} <span aria-hidden="true">✦</span></h2><p class="welcome-copy">A clearer view of your properties, people and portfolio.</p></div>
+    <div class="date-pill"><span class="date-dot"></span>{{ today|date:"l, d F Y" }}</div>
+  </div>
+  <section class="metric-grid" aria-label="Portfolio metrics">
+    {% for metric in metrics %}
+      <a class="metric-card metric-{{ metric.color }}" href="{{ metric.url }}">
+        <span class="metric-icon">{% if metric.icon == 'property' %}⌂{% elif metric.icon == 'customers' %}♙{% elif metric.icon == 'agents' %}♧{% else %}₦{% endif %}</span><span class="metric-arrow">↗</span>
+        <span class="metric-label">{{ metric.label }}</span><strong class="metric-value">{{ metric.value }}</strong><span class="metric-note">{{ metric.note }}</span>
+      </a>
+    {% endfor %}
+  </section>
+  <section class="dashboard-grid">
+    <article class="panel activity-panel">
+      <div class="panel-heading"><div><p class="eyebrow">PORTFOLIO PERFORMANCE</p><h2>Listing activity</h2><p class="panel-subtitle">New properties added over time</p></div>
+        <label class="period-picker"><span class="visually-hidden">Chart period</span><select id="chart-period"><option value="12">Last 12 months</option><option value="6">Last 6 months</option><option value="3">Last 3 months</option></select></label>
+      </div>
+      {{ monthly_listing_activity|json_script:"listing-activity-data" }}
+      <div class="chart-wrap"><canvas id="listing-chart" role="img" aria-label="Monthly property listing activity"></canvas></div>
+      <div class="chart-legend"><span><i></i> New listings</span><span class="chart-range" id="chart-range">Last 12 months</span></div>
+    </article>
+    <article class="panel status-panel">
+      <div class="panel-heading"><div><p class="eyebrow">LISTING HEALTH</p><h2>Property status</h2><p class="panel-subtitle">Current portfolio breakdown</p></div><a class="text-link" href="{% url 'admin:property_list' %}">Manage ↗</a></div>
+      <div class="status-total"><strong>{{ metrics.0.value }}</strong><span>total properties</span></div>
+      <div class="status-list">
+        <div class="status-item"><span><i class="status-dot dot-available"></i>Available</span><strong>{{ available_count }}</strong></div><div class="status-track"><span class="track-available" data-count="{{ available_count }}"></span></div>
+        <div class="status-item"><span><i class="status-dot dot-draft"></i>Draft</span><strong>{{ draft_count }}</strong></div><div class="status-track"><span class="track-draft" data-count="{{ draft_count }}"></span></div>
+        <div class="status-item"><span><i class="status-dot dot-offer"></i>Under offer</span><strong>{{ under_offer_count }}</strong></div><div class="status-track"><span class="track-offer" data-count="{{ under_offer_count }}"></span></div>
+        <div class="status-item"><span><i class="status-dot dot-complete"></i>Sold or rented</span><strong>{{ sold_count|add:rented_count }}</strong></div><div class="status-track"><span class="track-complete" data-count="{{ sold_count|add:rented_count }}"></span></div>
+      </div>
+      <a class="panel-action" href="{% url 'admin:property_create' %}">＋ Add a property</a>
+    </article>
+  </section>
+  <section class="dashboard-grid lower-grid">
+    <article class="panel listings-panel">
+      <div class="panel-heading listing-heading"><div><p class="eyebrow">YOUR INVENTORY</p><h2>Recent properties</h2><p class="panel-subtitle">The latest additions to your portfolio</p></div>
+        <div class="table-actions"><label class="filter-picker"><span class="visually-hidden">Filter properties by status</span><select id="status-filter"><option value="all">All statuses</option><option value="available">Available</option><option value="draft">Draft</option><option value="under_offer">Under offer</option><option value="sold">Sold</option><option value="rented">Rented</option></select></label><button class="secondary-button" type="button" id="export-listings">Export CSV</button></div>
+      </div>
+      <label class="dashboard-search"><span>⌕</span><input id="property-search" type="search" placeholder="Search title, location or address" autocomplete="off"></label>
+      <div class="table-scroll"><table class="listing-table"><thead><tr><th>Property</th><th>Type</th><th>Price</th><th>Status</th><th></th></tr></thead>
+        <tbody id="listing-rows">
+          {% for property in recent_properties %}
+            <tr data-status="{{ property.status }}" data-title="{{ property.title }}" data-location="{{ property.location }}" data-type="{{ property.get_property_type_display }}" data-price="{{ property.price }}" data-status-label="{{ property.get_status_display }}" data-search="{{ property.title|lower }} {{ property.location|lower }} {{ property.address|lower }} {{ property.get_property_type_display|lower }}">
+              <td><a class="property-name" href="{% url 'admin:property_update' property.pk %}"><span class="property-thumb">⌂</span><span><strong>{{ property.title }}</strong><small>{{ property.location }}</small></span></a></td><td>{{ property.get_property_type_display }}<small class="table-secondary">{{ property.get_listing_type_display }}</small></td><td class="price-cell">₦{{ property.price|floatformat:0 }}</td><td><span class="status-badge status-{{ property.status }}">{{ property.get_status_display }}</span></td><td><a class="row-action" href="{% url 'admin:property_update' property.pk %}">Edit</a></td>
+            </tr>
+          {% empty %}
+            <tr class="empty-row"><td colspan="5"><div class="empty-state"><span class="empty-icon">⌂</span><strong>No properties yet</strong><span>Add your first property to start tracking your portfolio.</span><a href="{% url 'admin:property_create' %}">Add a property</a></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table><p class="no-results" id="no-results" hidden>No properties match your filters.</p></div>
+      <a class="view-all-link" href="{% url 'admin:property_list' %}">View all properties <span>→</span></a>
+    </article>
+    <article class="panel activity-feed-panel">
+      <div class="panel-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h2>Recent activity</h2><p class="panel-subtitle">Latest workspace updates</p></div><span class="live-indicator"><i></i> Live</span></div>
+      <div class="activity-feed">
+        {% for entry in recent_activity %}
+          <div class="activity-entry"><span class="activity-avatar">{{ entry.user.get_short_name|default:entry.user.username|slice:":1"|upper }}</span><div class="activity-copy"><p><strong>{{ entry.user.get_short_name|default:entry.user.username }}</strong> {{ entry.get_change_message }}</p><small>{% if entry.content_type %}{{ entry.content_type.name|title }}{% else %}Admin{% endif %} · {{ entry.action_time|timesince }} ago</small></div></div>
+        {% empty %}<div class="activity-empty"><span>✦</span><strong>All quiet for now</strong><p>Changes to properties and accounts will appear here.</p></div>{% endfor %}
+      </div>
+      <a class="view-all-link" href="{% url 'admin:property_list' %}">Manage portfolio <span>→</span></a>
+    </article>
+  </section>
+{% endblock %}

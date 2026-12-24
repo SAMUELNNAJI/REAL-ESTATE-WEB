@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Contact Norvel Estates about homes, rentals and viewings in Port Harcourt." />
+    <title>Contact Us | Norvel Estates</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body class="info-page">
+    <div class="info-header-shell">
+      <section class="hero info-header-banner">
+        <nav class="nav">
+          <a class="brand" href="index.html"><span class="home-icon"><svg class="ui-icon icon-house" aria-hidden="true" focusable="false"><use href="icons.svg#house"></use></svg></span><b>Norvel</b><em>Estates</em></a>
+          <div class="links"><a href="index.html">Home</a><a href="properties.html">Properties</a><a href="about.html">About</a><a href="blogs.html">Blogs</a></div>
+          <div class="contact"><a class="get-in-touch" href="contact.html" aria-current="page">Get in Touch <svg class="ui-icon icon-arrow-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-right"></use></svg></a><a class="sign-in" href="{% if request.user.is_authenticated %}{% if request.user.is_staff %}{% url 'admin:index' %}{% else %}{% url 'homebuyer:dashboard' %}{% endif %}{% else %}signin.html{% endif %}"><svg class="sign-in-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"></circle><path d="M2.5 14c.4-2.8 2.4-4.3 5.5-4.3s5.1 1.5 5.5 4.3"></path></svg><span>{% if request.user.is_authenticated %}Dashboard{% else %}Sign In{% endif %}</span></a><button class="chat" type="button" aria-label="Open navigation menu" aria-expanded="false"><svg class="ui-icon icon-menu" aria-hidden="true" focusable="false"><use href="icons.svg#menu"></use></svg><svg class="ui-icon icon-close" aria-hidden="true" focusable="false"><use href="icons.svg#close"></use></svg></button></div>
+          <div class="mobile-menu" aria-label="Mobile navigation">
+            <a href="index.html">Home</a><a href="properties.html">Properties</a><a href="about.html">About</a><a href="blogs.html">Blogs</a>
+            <a class="menu-contact" href="contact.html" aria-current="page">Get in Touch <span><svg class="ui-icon icon-arrow-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-right"></use></svg></span></a><a class="menu-signin" href="{% if request.user.is_authenticated %}{% if request.user.is_staff %}{% url 'admin:index' %}{% else %}{% url 'homebuyer:dashboard' %}{% endif %}{% else %}signin.html{% endif %}"><svg class="menu-signin-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"></circle><path d="M2.5 14c.4-2.8 2.4-4.3 5.5-4.3s5.1 1.5 5.5 4.3"></path></svg><span>{% if request.user.is_authenticated %}Dashboard{% else %}Sign In{% endif %}</span></a>
+          </div>
+        </nav>
+        <div class="hero-copy info-header-copy">
+          <p class="places"><strong>PORT HARCOURT</strong><span>Talk to our local team</span></p>
+          <h1>Tell us what home means <i>to you.</i></h1>
+          <p>Questions about a listing, neighbourhood or viewing? Let us know what you’re looking for.</p>
+          <a class="find-btn info-header-find" href="#contact-form">Get in touch <span><svg class="ui-icon icon-arrow-down" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-down"></use></svg></span></a>
+        </div>
+      </section>
+    </div>
+
+    <main class="contact-main">
+      <div class="contact-heading">
+        <p class="eyebrow">start a conversation</p>
+        <h2>How can we <i>help?</i></h2>
+        <p>Share a few details and we’ll know what you’d like to discuss. This demo form does not send or save your message.</p>
+      </div>
+      <div class="contact-layout">
+        <div class="contact-details">
+          <article class="contact-card">
+            <span class="contact-card-icon"><svg class="ui-icon icon-house" aria-hidden="true" focusable="false"><use href="icons.svg#house"></use></svg></span>
+            <div><h3>Property enquiries</h3><p>Tell us what you’re looking for and the Port Harcourt areas you have in mind.</p></div>
+          </article>
+          <article class="contact-card">
+            <span class="contact-card-icon"><svg class="ui-icon icon-arrow-up-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-up-right"></use></svg></span>
+            <div><h3>Viewing requests</h3><p>Ask about arranging a private viewing for a home that caught your eye.</p></div>
+          </article>
+          <article class="contact-card contact-location">
+            <span class="contact-card-icon"><svg class="ui-icon icon-target" aria-hidden="true" focusable="false"><use href="icons.svg#target"></use></svg></span>
+            <div><h3>Our focus</h3><p>Port Harcourt, Rivers State<br />Nigeria</p></div>
+          </article>
+        </div>
+        <form class="contact-form" id="contact-form" method="post" action="/contact/">
+          {% csrf_token %}
+          <h2>Send us a message</h2>
+          <div class="contact-form-row">
+            <label>Your name<input type="text" name="name" autocomplete="name" placeholder="Name" required /></label>
+            <label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required /></label>
+          </div>
+          <label>What can we help with?
+            <select name="topic" required>
+              <option value="" selected disabled>Choose a topic</option>
+              <option>Buying a home</option>
+              <option>Finding a rental</option>
+              <option>Booking a viewing</option>
+              <option>Something else</option>
+            </select>
+          </label>
+          <label>Your message<textarea name="message" rows="5" placeholder="Tell us a little about what you need" required></textarea></label>
+          <button type="submit">Send message <span><svg class="ui-icon icon-arrow-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-right"></use></svg></span></button>
+          <p class="contact-form-status" role="status" aria-live="polite"></p>
+          <small>We respond to inquiries by email during business hours. See our <a href="privacy.html">Privacy Policy</a>.</small>
+        </form>
+      </div>
+    </main>
+
+    <footer class="site-footer info-footer" id="site-footer">
+      <div class="footer-panel">
+        <div class="footer-brand-block">
+          <a class="brand footer-brand" href="index.html"><span class="home-icon"><svg class="ui-icon icon-house" aria-hidden="true" focusable="false"><use href="icons.svg#house"></use></svg></span><b>Norvel</b><em>Estates</em></a>
+          <p>Boutique real estate for Port Harcourt. Explore curated homes across Rivers State, from Old GRA to Woji.</p>
+          <form class="footer-subscribe-form">
+            <label class="visually-hidden" for="footer-email">Your email for new listings</label>
+            <div class="footer-email-wrap">
+              <input id="footer-email" type="email" placeholder="Your email" autocomplete="email" required />
+              <button type="submit">Get listings</button>
+            </div>
+            <p class="footer-form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+        <nav class="footer-column" aria-label="Explore">
+          <h2>Explore</h2>
+          <a href="index.html#featured-title">Featured homes</a>
+          <a href="index.html#cities">Browse locations</a>
+          <a href="properties.html#properties-listings">Collections</a>
+          <a href="contact.html#contact-form">Private viewings</a>
+          <a href="about.html">About Norvel</a>
+        </nav>
+        <nav class="footer-column" aria-label="Services">
+          <h2>Services</h2>
+          <a href="properties.html#properties-listings">Buy a home</a>
+          <a href="properties.html#properties-listings">Find a rental</a>
+          <a href="contact.html#contact-form">Work with an agent</a>
+          <a href="index.html#testimonials">Client stories</a>
+        </nav>
+        <div class="footer-column footer-office">
+          <h2>Office</h2>
+          <p>Port Harcourt<br />Rivers State, Nigeria</p>
+          <a href="contact.html#contact-form">Contact our local team</a>
+          <a href="index.html#cities">Explore our neighbourhoods</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Norvel Estates. Port Harcourt homes, thoughtfully found.</p>
+        <nav aria-label="Legal">
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+        </nav>
+      </div>
+    </footer>
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,60 @@
+{% extends "admin/base.html" %}
+{% block content %}
+  <div class="page-intro">
+    <div>
+      <p class="eyebrow">THE NORVEL JOURNAL</p>
+      <h2>{% if blog_post %}Edit blog post{% else %}Write a new blog post{% endif %}</h2>
+      <p class="welcome-copy">Articles marked as Published appear immediately on the public Blogs page.</p>
+    </div>
+  </div>
+  <form method="post" enctype="multipart/form-data" class="editor-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    <section class="panel form-panel">
+      <div class="form-section-heading">
+        <span class="section-number">01</span>
+        <div>
+          <h3>Article details</h3>
+          <p>Title, category, reading time, and cover image.</p>
+        </div>
+      </div>
+      <div class="form-grid">
+        {% for field in form %}
+          {% if field.name == 'excerpt' or field.name == 'content' or field.name == 'featured' or field.name == 'published' %}{% else %}
+            <div class="field-wrap {% if field.name == 'title' %}field-wide{% endif %}">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}
+              {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </section>
+    <section class="panel form-panel">
+      <div class="form-section-heading">
+        <span class="section-number">02</span>
+        <div>
+          <h3>Story content &amp; visibility</h3>
+          <p>Write a short summary and the full article.</p>
+        </div>
+      </div>
+      <div class="field-wrap" style="margin-bottom:18px;">
+        <label for="{{ form.excerpt.id_for_label }}">{{ form.excerpt.label }}</label>
+        {{ form.excerpt }}
+        {% for error in form.excerpt.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      </div>
+      <div class="field-wrap">
+        <label for="{{ form.content.id_for_label }}">{{ form.content.label }}</label>
+        {{ form.content }}
+        {% for error in form.content.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      </div>
+      <label class="checkbox-card">{{ form.featured }}<span><strong>Feature on Blogs page</strong><small>Show this story in the top spotlight banner.</small></span></label>
+      <label class="checkbox-card">{{ form.published }}<span><strong>Publish immediately</strong><small>Make this article visible to visitors on the Blogs page.</small></span></label>
+    </section>
+    <div class="form-actions">
+      <a class="button button-quiet" href="{% url 'admin:blog_list' %}">Cancel</a>
+      <button class="button button-primary" type="submit">{{ submit_label }}</button>
+    </div>
+  </form>
+{% endblock %}

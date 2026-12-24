@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% block page_actions %}{% if request.user.is_superuser or is_team or perms.auth.add_user %}<a class="button button-primary" href="{{ add_url }}">＋ {{ is_team|yesno:"Add team member,Add homebuyer" }}</a>{% endif %}{% endblock %}
+{% block content %}
+  <div class="page-intro"><div><p class="eyebrow">{% if is_team %}PEOPLE & ACCESS{% else %}CLIENT RELATIONSHIPS{% endif %}</p><h2>{% if is_team %}The people behind every great move.{% else %}Your growing community of buyers.{% endif %}</h2><p class="welcome-copy">{% if is_team %}Manage your estate team and control account access.{% else %}Review buyer accounts and keep contact details current.{% endif %}</p></div></div>
+  <section class="panel data-panel">
+    <form class="filter-bar" method="get"><label class="filter-search"><span>⌕</span><input type="search" name="q" value="{{ search_query }}" placeholder="Search name, username or email"></label><button class="button button-secondary" type="submit">Search</button>{% if search_query %}<a class="clear-link" href="{% if is_team %}{% url 'admin:team_list' %}{% else %}{% url 'admin:homebuyer_list' %}{% endif %}">Clear</a>{% endif %}</form>
+    <div class="table-scroll"><table class="listing-table full-table"><thead><tr><th>Account</th><th>Email</th>{% if not is_team %}<th>WhatsApp</th>{% endif %}{% if is_team %}<th>Groups</th>{% endif %}<th>Joined</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      {% for user in users %}
+        <tr>
+          <td><span class="person-cell"><span class="person-avatar">{{ user.get_short_name|default:user.username|slice:":1"|upper }}</span><span><strong>{{ user.get_full_name|default:user.username }}</strong><small>@{{ user.username }}</small></span></span></td>
+          <td>{{ user.email|default:"—" }}</td>
+          {% if not is_team %}<td>{% if user.norvel_profile.whatsapp_number %}<a class="row-action" href="https://wa.me/{{ user.norvel_profile.whatsapp_digits }}" target="_blank" rel="noopener">{{ user.norvel_profile.whatsapp_number }} ↗</a>{% else %}<span class="table-secondary">—</span>{% endif %}</td>{% endif %}
+          {% if is_team %}
+            <td>
+              {% with groups=user.groups.all %}
+                {% if groups %}
+                  <div class="user-group-tags">
+                    {% for g in groups %}<span class="user-group-tag">{{ g.name }}</span>{% endfor %}
+                  </div>
+                {% else %}
+                  <span class="table-secondary">No groups</span>
+                {% endif %}
+              {% endwith %}
+            </td>
+          {% endif %}
+          <td>{{ user.date_joined|date:"d M Y" }}</td>
+          <td><span class="status-badge {% if user.is_active %}status-available{% else %}status-draft{% endif %}">{% if user.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+          <td><div class="row-actions">{% if request.user.is_superuser or is_team or perms.auth.change_user %}<a class="row-action" href="{% url edit_route user.pk %}">Edit</a><form method="post" action="{% url status_route user.pk %}">{% csrf_token %}<button class="row-action {% if user.is_active %}row-danger{% endif %}" type="submit">{% if user.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>{% endif %}</div></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="{% if is_team %}6{% else %}6{% endif %}"><div class="empty-state"><span class="empty-icon">♙</span><strong>No accounts found</strong><span>Try another search or add a new account.</span><a href="{{ add_url }}">Create account</a></div></td></tr>
+      {% endfor %}
+    </tbody></table></div>
+    {% if users.has_other_pages %}<nav class="pagination" aria-label="Account pages">{% if users.has_previous %}<a href="?page={{ users.previous_page_number }}&q={{ search_query|urlencode }}">← Previous</a>{% else %}<span class="disabled">← Previous</span>{% endif %}<span>Page {{ users.number }} of {{ users.paginator.num_pages }}</span>{% if users.has_next %}<a href="?page={{ users.next_page_number }}&q={{ search_query|urlencode }}">Next →</a>{% else %}<span class="disabled">Next →</span>{% endif %}</nav>{% endif %}
+  </section>
+{% endblock %}

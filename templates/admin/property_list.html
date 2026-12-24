@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% block page_actions %}{% if request.user.is_superuser or perms.homebuyer.add_property %}<a class="button button-primary" href="{% url 'admin:property_create' %}">＋ Add property</a>{% endif %}{% endblock %}
+{% block content %}
+  <div class="page-intro"><div><p class="eyebrow">PORTFOLIO MANAGEMENT</p><h2>Every listing, in one place.</h2><p class="welcome-copy">Create, update and track your estate inventory.</p></div><a class="button button-quiet" href="{% url 'admin:property_export' %}?q={{ search_query|urlencode }}&status={{ status_filter|urlencode }}">↓ Export CSV</a></div>
+  <section class="panel data-panel">
+    <form class="filter-bar" method="get">
+      <label class="filter-search"><span>⌕</span><input type="search" name="q" value="{{ search_query }}" placeholder="Search title, location or address"></label>
+      <label class="filter-picker"><span class="visually-hidden">Status</span><select name="status"><option value="">All statuses</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <button class="button button-secondary" type="submit">Apply filters</button>
+      {% if search_query or status_filter %}<a class="clear-link" href="{% url 'admin:property_list' %}">Clear</a>{% endif %}
+    </form>
+    <div class="table-scroll"><table class="listing-table full-table">
+      <thead><tr><th>Property</th><th>Location</th><th>Listing</th><th>Price</th><th>Status</th><th>Featured</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for property in properties %}
+          <tr><td><a class="property-name" href="{% url 'admin:property_update' property.pk %}"><span class="property-thumb">⌂</span><span><strong>{{ property.title }}</strong><small>{{ property.get_property_type_display }} · {{ property.bedrooms }} bed</small></span></a></td><td>{{ property.location }}</td><td>{{ property.get_listing_type_display }}</td><td class="price-cell">₦{{ property.price|floatformat:0 }}</td><td><span class="status-badge status-{{ property.status }}">{{ property.get_status_display }}</span></td><td>{% if property.featured %}<span class="feature-tag">Featured</span>{% else %}<span class="table-secondary">—</span>{% endif %}</td><td><div class="row-actions">{% if request.user.is_superuser or perms.homebuyer.change_property %}<a class="row-action" href="{% url 'admin:property_update' property.pk %}">Edit</a>{% endif %}{% if request.user.is_superuser or perms.homebuyer.delete_property %}<a class="row-action row-danger" href="{% url 'admin:property_delete' property.pk %}">Remove</a>{% endif %}</div></td></tr>
+        {% empty %}<tr><td colspan="7"><div class="empty-state"><span class="empty-icon">⌂</span><strong>No properties found</strong><span>Adjust your filters or add a new property.</span><a href="{% url 'admin:property_create' %}">Add a property</a></div></td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+    {% if properties.has_other_pages %}<nav class="pagination" aria-label="Property pages">{% if properties.has_previous %}<a href="?page={{ properties.previous_page_number }}&q={{ search_query|urlencode }}&status={{ status_filter|urlencode }}">← Previous</a>{% else %}<span class="disabled">← Previous</span>{% endif %}<span>Page {{ properties.number }} of {{ properties.paginator.num_pages }}</span>{% if properties.has_next %}<a href="?page={{ properties.next_page_number }}&q={{ search_query|urlencode }}&status={{ status_filter|urlencode }}">Next →</a>{% else %}<span class="disabled">Next →</span>{% endif %}</nav>{% endif %}
+  </section>
+{% endblock %}

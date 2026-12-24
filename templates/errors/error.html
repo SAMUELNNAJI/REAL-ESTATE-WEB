@@ -1,0 +1,25 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block error_title %}Error{% endblock %} | Norvel Estates</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=auth-controls">
+  </head>
+  <body class="info-page">
+    <main class="auth-main">
+      <aside class="auth-story">
+        <p class="eyebrow">Norvel Estates</p>
+        <h1>{% block error_code %}Error{% endblock %} <i>{% block error_title_text %}Something went wrong{% endblock %}.</i></h1>
+        <p>{% block error_message %}We couldn’t complete that request. You can return to Norvel and continue exploring.{% endblock %}</p>
+      </aside>
+      <section class="auth-form-panel">
+        <p class="eyebrow">Let’s get you back</p>
+        <h2>{% block error_heading %}Something went wrong{% endblock %}</h2>
+        <p class="auth-form-intro">{% block error_details %}The page may have moved, or the request could not be completed.{% endblock %}</p>
+        <p><a href="/">Return to Norvel Estates</a></p>
+      </section>
+    </main>
+  </body>
+</html>

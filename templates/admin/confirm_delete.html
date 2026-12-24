@@ -1,0 +1,6 @@
+{% extends "admin/base.html" %}
+{% block content %}
+  <section class="panel confirm-panel"><span class="confirm-icon">!</span><p class="eyebrow">PLEASE CONFIRM</p><h2>Remove this {{ object_label }}?</h2><p><strong>{{ object_name }}</strong> will be permanently removed. This action cannot be undone.</p>
+    <form method="post">{% csrf_token %}<div class="form-actions"><a class="button button-quiet" href="{{ cancel_url }}">Keep it</a><button class="button button-danger" type="submit">Yes, remove</button></div></form>
+  </section>
+{% endblock %}

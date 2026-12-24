@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <base href="/" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="{{ post.excerpt }}" />
+    <title>{{ post.title }} | Norvel Journal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .read-progress {
+        position: fixed;
+        z-index: 60;
+        top: 0;
+        left: 0;
+        width: 0%;
+        height: 4px;
+        background: linear-gradient(90deg, #ff9a59, #ef6c2f);
+        transition: width .08s linear;
+      }
+
+      .article-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 40px 24px 72px;
+      }
+
+      .article-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+      }
+
+      .cover-showcase {
+        position: relative;
+        height: 460px;
+        border-radius: 26px;
+        overflow: hidden;
+        background: #231c18;
+        box-shadow: 0 26px 60px rgb(35 24 18 / 16%);
+      }
+      .cover-showcase img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .cover-overlay {
+        position: absolute;
+        inset: auto 0 0 0;
+        padding: 28px 32px;
+        background: linear-gradient(180deg, transparent 0%, rgb(17 13 11 / 82%) 100%);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .cover-author {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .cover-avatar {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ff9a59, #ef6c2f);
+        color: #fff;
+        font: 800 16px "Manrope", sans-serif;
+      }
+      .cover-author strong { display: block; font-size: 16px; }
+      .cover-author span { font-size: 13px; color: #dfd4cc; }
+      .cover-meta-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 99px;
+        background: rgb(255 255 255 / 14%);
+        border: 1px solid rgb(255 255 255 / 22%);
+        backdrop-filter: blur(10px);
+        font: 700 13px "Manrope", sans-serif;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+      }
+
+      .article-card {
+        padding: 46px 52px;
+        border-radius: 26px;
+        background: #ffffff;
+        border: 1px solid rgb(88 62 46 / 12%);
+        box-shadow: 0 18px 46px rgb(88 50 26 / 6%);
+      }
+      .article-lead {
+        margin: 0 0 28px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid rgb(88 62 46 / 12%);
+        font: 500 21px/1.6 "Playfair Display", Georgia, serif;
+        color: #3f352f;
+      }
+      .article-body {
+        font-size: 18px;
+        line-height: 1.85;
+        color: #251e1a;
+      }
+      .article-body p { margin: 0 0 20px; }
+      .article-body p:first-child::first-letter {
+        float: left;
+        margin: 6px 14px 0 0;
+        font: 700 58px/.84 "Playfair Display", Georgia, serif;
+        color: #d94f1c;
+      }
+      .article-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-top: 34px;
+        padding-top: 24px;
+        border-top: 1px solid rgb(88 62 46 / 12%);
+      }
+      .pill-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 20px;
+        border-radius: 99px;
+        background: #fff1e6;
+        color: #c94514;
+        font: 700 14px "Manrope", sans-serif;
+        text-decoration: none;
+        transition: background .16s ease, transform .16s ease;
+      }
+      .pill-action:hover { background: #ffe1cc; transform: translateY(-1px); }
+      .pill-action svg { width: 16px; height: 16px; }
+
+      /* Comments & Replies */
+      .comments-card {
+        padding: 40px 46px;
+        border-radius: 26px;
+        background: #ffffff;
+        border: 1px solid rgb(88 62 46 / 12%);
+        box-shadow: 0 18px 46px rgb(88 50 26 / 6%);
+      }
+      .comments-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .comments-head h2 { margin: 0; font: 800 25px "Manrope", sans-serif; color: #1f1916; }
+      .comment-count-badge {
+        padding: 6px 14px;
+        border-radius: 99px;
+        background: #fff1e6;
+        color: #c94514;
+        font: 700 14px "Manrope", sans-serif;
+      }
+      .comment-form {
+        display: grid;
+        gap: 14px;
+        padding: 24px;
+        border-radius: 20px;
+        background: #faf6f2;
+        border: 1px solid rgb(88 62 46 / 12%);
+        margin-bottom: 30px;
+      }
+      .comment-form input,
+      .comment-form textarea,
+      .reply-form input,
+      .reply-form textarea {
+        width: 100%;
+        padding: 13px 16px;
+        border: 1px solid rgb(88 62 46 / 20%);
+        border-radius: 12px;
+        background: #ffffff;
+        color: #1f1916;
+        font: 15px "DM Sans", sans-serif;
+        outline: 0;
+      }
+      .comment-form textarea, .reply-form textarea { min-height: 96px; resize: vertical; }
+      .comment-form input:focus,
+      .comment-form textarea:focus,
+      .reply-form input:focus,
+      .reply-form textarea:focus {
+        border-color: #ef6c2f;
+        box-shadow: 0 0 0 3px rgb(239 108 47 / 14%);
+      }
+      .submit-btn {
+        justify-self: start;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 46px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 99px;
+        background: linear-gradient(120deg, #ff8a4c, #ef6c2f);
+        color: #fff;
+        font: 700 15px "Manrope", sans-serif;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgb(239 108 47 / 24%);
+      }
+      .submit-btn:hover { background: linear-gradient(120deg, #f97836, #c94514); }
+      .comment-error { margin: 0; color: #b53a2e; font-size: 14px; font-weight: 600; }
+      .comment-error[hidden] { display: none; }
+
+      .comment-list { display: grid; gap: 18px; }
+      .comment-item {
+        padding: 20px 22px;
+        border-radius: 18px;
+        background: #fdfbf9;
+        border: 1px solid rgb(88 62 46 / 12%);
+      }
+      .comment-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+      .comment-author { display: flex; align-items: center; gap: 11px; }
+      .comment-avatar {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ffad76, #ef6c2f);
+        color: #fff;
+        font: 800 14px "Manrope", sans-serif;
+      }
+      .comment-author strong { font-size: 15px; color: #1f1916; }
+      .comment-author small { display: block; color: #6b5e57; font-size: 13px; line-height: 1.2; }
+      .reply-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid rgb(88 62 46 / 16%);
+        border-radius: 99px;
+        background: #fff;
+        color: #c94514;
+        padding: 6px 14px;
+        font: 700 13px "DM Sans", sans-serif;
+        cursor: pointer;
+      }
+      .reply-toggle:hover { border-color: #ef6c2f; background: #fff1e6; }
+      .comment-body { margin: 0; font-size: 16px; color: #2f2824; line-height: 1.6; }
+      .replies-list {
+        margin-top: 16px;
+        padding-left: 18px;
+        border-left: 3px solid rgb(239 108 47 / 32%);
+        display: grid;
+        gap: 10px;
+      }
+      .reply-item {
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: #ffffff;
+        border: 1px solid rgb(88 62 46 / 10%);
+      }
+      .reply-form {
+        margin-top: 14px;
+        padding: 16px;
+        border-radius: 14px;
+        background: #fff;
+        border: 1px solid rgb(88 62 46 / 12%);
+        display: grid;
+        gap: 10px;
+      }
+      .reply-form[hidden] { display: none; }
+
+      /* Redesigned Continue Reading Section */
+      .continue-section {
+        margin-top: 24px;
+      }
+      .continue-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+      .continue-head .eyebrow { margin: 0 0 6px; }
+      .continue-head h3 {
+        margin: 0;
+        font: 600 30px/1.15 "Playfair Display", Georgia, serif;
+        color: #1f1916;
+      }
+      .continue-head h3 i { font-style: italic; color: #d94f1c; }
+      .continue-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+      .continue-card {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-radius: 22px;
+        background: #ffffff;
+        border: 1px solid rgb(88 62 46 / 12%);
+        box-shadow: 0 14px 36px rgb(88 50 26 / 7%);
+        color: inherit;
+        text-decoration: none;
+        transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+      }
+      .continue-card:hover {
+        transform: translateY(-4px);
+        border-color: rgb(239 108 47 / 45%);
+        box-shadow: 0 22px 48px rgb(88 50 26 / 12%);
+      }
+      .continue-media {
+        position: relative;
+        height: 200px;
+        background: #231c18;
+        overflow: hidden;
+      }
+      .continue-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform .35s ease;
+      }
+      .continue-card:hover .continue-media img { transform: scale(1.04); }
+      .continue-media-badge {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        padding: 5px 12px;
+        border-radius: 99px;
+        background: rgb(19 15 13 / 74%);
+        color: #fff;
+        font: 700 11px "Manrope", sans-serif;
+        letter-spacing: .8px;
+        text-transform: uppercase;
+        backdrop-filter: blur(8px);
+      }
+      .continue-body {
+        padding: 20px 22px 22px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+      }
+      .continue-meta {
+        font: 700 12px "Manrope", sans-serif;
+        color: #c94514;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+      .continue-body h4 {
+        margin: 0 0 10px;
+        font: 800 18px/1.3 "Manrope", sans-serif;
+        color: #1f1916;
+      }
+      .continue-body p {
+        margin: 0 0 18px;
+        color: #6b5e57;
+        font-size: 14px;
+        line-height: 1.55;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .continue-footer {
+        margin-top: auto;
+        padding-top: 14px;
+        border-top: 1px solid rgb(88 62 46 / 10%);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 700;
+        color: #5a4e47;
+      }
+      .continue-arrow {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border-radius: 50%;
+        background: #fff1e6;
+        color: #c94514;
+      }
+      .continue-arrow svg { width: 15px; height: 15px; }
+
+      @media (max-width: 900px) {
+        .continue-grid { grid-template-columns: 1fr; }
+        .article-card, .comments-card { padding: 28px 22px; }
+        .cover-showcase { height: 280px; }
+      }
+    </style>
+  </head>
+  <body class="info-page">
+    <div class="read-progress" id="read-progress"></div>
+
+    <div class="info-header-shell">
+      <section class="hero info-header-banner blog-header-banner">
+        <nav class="nav">
+          <a class="brand" href="index.html"><span class="home-icon"><svg class="ui-icon icon-house" aria-hidden="true" focusable="false"><use href="icons.svg#house"></use></svg></span><b>Norvel</b><em>Estates</em></a>
+          <div class="links"><a href="index.html">Home</a><a href="properties.html">Properties</a><a href="about.html">About</a><a class="active" href="blogs.html" aria-current="page">Blogs</a></div>
+          <div class="contact"><a class="get-in-touch" href="contact.html">Get in Touch <svg class="ui-icon icon-arrow-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-right"></use></svg></a><a class="sign-in" href="{% if request.user.is_authenticated %}{% if request.user.is_staff %}{% url 'admin:index' %}{% else %}{% url 'homebuyer:dashboard' %}{% endif %}{% else %}signin.html{% endif %}"><svg class="sign-in-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"></circle><path d="M2.5 14c.4-2.8 2.4-4.3 5.5-4.3s5.1 1.5 5.5 4.3"></path></svg><span>{% if request.user.is_authenticated %}Dashboard{% else %}Sign In{% endif %}</span></a><button class="chat" type="button" aria-label="Open navigation menu" aria-expanded="false"><svg class="ui-icon icon-menu" aria-hidden="true" focusable="false"><use href="icons.svg#menu"></use></svg><svg class="ui-icon icon-close" aria-hidden="true" focusable="false"><use href="icons.svg#close"></use></svg></button></div>
+          <div class="mobile-menu" aria-label="Mobile navigation">
+            <a href="index.html">Home</a><a href="properties.html">Properties</a><a href="about.html">About</a><a class="active" href="blogs.html" aria-current="page">Blogs</a>
+            <a class="menu-contact" href="contact.html">Get in Touch <span><svg class="ui-icon icon-arrow-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-right"></use></svg></span></a><a class="menu-signin" href="{% if request.user.is_authenticated %}{% if request.user.is_staff %}{% url 'admin:index' %}{% else %}{% url 'homebuyer:dashboard' %}{% endif %}{% else %}signin.html{% endif %}"><svg class="menu-signin-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"></circle><path d="M2.5 14c.4-2.8 2.4-4.3 5.5-4.3s5.1 1.5 5.5 4.3"></path></svg><span>{% if request.user.is_authenticated %}Dashboard{% else %}Sign In{% endif %}</span></a>
+          </div>
+        </nav>
+        <div class="hero-copy info-header-copy">
+          <p class="places"><strong>{{ post.category }}</strong><span>{{ post.read_time_minutes }} min read · {{ post.created_at|date:"F d, Y" }}</span></p>
+          <h1>{{ post.title }}</h1>
+          <p>{{ post.excerpt }}</p>
+          <a class="find-btn info-header-find" href="#article-body">Read story <span><svg class="ui-icon icon-arrow-down" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-down"></use></svg></span></a>
+        </div>
+      </section>
+    </div>
+
+    <main class="article-shell" id="article-body">
+      <div class="article-grid">
+        <div class="cover-showcase">
+          {% if post.cover_image %}
+            <img src="{{ post.cover_image.url }}" alt="{{ post.title }}" />
+          {% else %}
+            <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=80" alt="{{ post.title }}" />
+          {% endif %}
+          <div class="cover-overlay">
+            <div class="cover-author">
+              <span class="cover-avatar">{{ post.author_name|slice:":1"|upper }}</span>
+              <div>
+                <strong>{{ post.author_name }}</strong>
+                <span>Published {{ post.created_at|date:"F d, Y" }}</span>
+              </div>
+            </div>
+            <span class="cover-meta-pill">{{ post.category }} · {{ post.read_time_minutes }} MIN READ</span>
+          </div>
+        </div>
+
+        <article class="article-card">
+          <p class="article-lead">{{ post.excerpt }}</p>
+          <div class="article-body">{{ post.content|linebreaks }}</div>
+          <div class="article-footer">
+            <a class="pill-action" href="blogs.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              Back to all stories
+            </a>
+            <a class="pill-action" href="properties.html">
+              Explore Norvel homes
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <section class="comments-card" id="comments" aria-label="Comments and discussion">
+          <div class="comments-head">
+            <h2>Reader Discussion</h2>
+            <span class="comment-count-badge" id="comment-count">{{ total_comments }} comment{{ total_comments|pluralize }}</span>
+          </div>
+
+          <form class="comment-form" id="main-comment-form" method="post">
+            {% csrf_token %}
+            <p class="comment-error" id="main-comment-error" hidden></p>
+            {% if not request.user.is_authenticated %}
+              <input type="text" name="author_name" placeholder="Your name (e.g. Amaka O.)" required />
+            {% endif %}
+            <textarea name="body" placeholder="Share your thoughts or ask a question about this article..." required></textarea>
+            <button class="submit-btn" type="submit">
+              Post Comment
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </form>
+
+          <div class="comment-list" id="comment-list">
+            {% for comment in top_comments %}
+              <div class="comment-item" id="comment-{{ comment.pk }}" data-comment-id="{{ comment.pk }}">
+                <div class="comment-top">
+                  <div class="comment-author">
+                    <span class="comment-avatar">{{ comment.author_name|slice:":1"|upper }}</span>
+                    <div>
+                      <strong>{{ comment.author_name }}</strong>
+                      <small>{{ comment.created_at|date:"M d, Y · g:i A" }}</small>
+                    </div>
+                  </div>
+                  <button type="button" class="reply-toggle" data-reply-for="{{ comment.pk }}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+                    Reply
+                  </button>
+                </div>
+                <p class="comment-body">{{ comment.body|linebreaksbr }}</p>
+
+                <div class="replies-list" id="replies-{{ comment.pk }}" {% if not comment.replies.all %}hidden{% endif %}>
+                  {% for reply in comment.replies.all %}
+                    <div class="reply-item" id="comment-{{ reply.pk }}">
+                      <div class="comment-top" style="margin-bottom:4px;">
+                        <div class="comment-author">
+                          <span class="comment-avatar" style="width:28px;height:28px;font-size:12px;">{{ reply.author_name|slice:":1"|upper }}</span>
+                          <div>
+                            <strong>{{ reply.author_name }}</strong>
+                            <small>{{ reply.created_at|date:"M d, Y · g:i A" }}</small>
+                          </div>
+                        </div>
+                      </div>
+                      <p class="comment-body">{{ reply.body|linebreaksbr }}</p>
+                    </div>
+                  {% endfor %}
+                </div>
+
+                <form class="reply-form" id="reply-form-{{ comment.pk }}" method="post" hidden>
+                  {% csrf_token %}
+                  <input type="hidden" name="parent_id" value="{{ comment.pk }}" />
+                  {% if not request.user.is_authenticated %}
+                    <input type="text" name="author_name" placeholder="Your name" required />
+                  {% endif %}
+                  <textarea name="body" placeholder="Write a reply to {{ comment.author_name }}..." required style="min-height:74px;"></textarea>
+                  <div style="display:flex;gap:10px;">
+                    <button class="submit-btn" type="submit">Send Reply</button>
+                    <button class="reply-toggle" type="button" data-cancel-reply="{{ comment.pk }}">Cancel</button>
+                  </div>
+                </form>
+              </div>
+            {% empty %}
+              <p id="no-comments-msg" style="color:#6b5e57;text-align:center;padding:12px 0;">Be the first to share a thought on this story.</p>
+            {% endfor %}
+          </div>
+        </section>
+
+        {% if related_posts %}
+          <section class="continue-section" aria-label="Continue reading">
+            <div class="continue-head">
+              <div>
+                <p class="eyebrow">more from the journal</p>
+                <h3>Continue <i>Reading</i></h3>
+              </div>
+              <a class="pill-action" href="blogs.html">All stories</a>
+            </div>
+            <div class="continue-grid">
+              {% for item in related_posts %}
+                <a class="continue-card" href="{% url 'blog-detail' item.slug %}">
+                  <div class="continue-media">
+                    {% if item.cover_image %}
+                      <img src="{{ item.cover_image.url }}" alt="{{ item.title }}" />
+                    {% else %}
+                      <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80" alt="{{ item.title }}" />
+                    {% endif %}
+                    <span class="continue-media-badge">{{ item.category }}</span>
+                  </div>
+                  <div class="continue-body">
+                    <span class="continue-meta">{{ item.read_time_minutes }} min read</span>
+                    <h4>{{ item.title }}</h4>
+                    <p>{{ item.excerpt }}</p>
+                    <div class="continue-footer">
+                      <span>{{ item.created_at|date:"M d, Y" }}</span>
+                      <span class="continue-arrow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+      </div>
+    </main>
+
+    <footer class="site-footer info-footer" id="site-footer">
+      <div class="footer-panel">
+        <div class="footer-brand-block">
+          <a class="brand footer-brand" href="index.html"><span class="home-icon"><svg class="ui-icon icon-house" aria-hidden="true" focusable="false"><use href="icons.svg#house"></use></svg></span><b>Norvel</b><em>Estates</em></a>
+          <p>Boutique real estate for Port Harcourt. Explore curated homes across Rivers State, from Old GRA to Woji.</p>
+        </div>
+        <nav class="footer-column" aria-label="Explore">
+          <h2>Explore</h2>
+          <a href="index.html#featured-title">Featured homes</a>
+          <a href="properties.html#properties-listings">Collections</a>
+          <a href="blogs.html">Journal</a>
+          <a href="about.html">About Norvel</a>
+        </nav>
+        <nav class="footer-column" aria-label="Services">
+          <h2>Services</h2>
+          <a href="properties.html#properties-listings">Buy a home</a>
+          <a href="properties.html#properties-listings">Find a rental</a>
+          <a href="contact.html#contact-form">Work with an agent</a>
+        </nav>
+        <div class="footer-column footer-office">
+          <h2>Office</h2>
+          <p>Port Harcourt<br />Rivers State, Nigeria</p>
+          <a href="contact.html#contact-form">Contact our local team</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Norvel Estates. Port Harcourt homes, thoughtfully found.</p>
+        <nav aria-label="Legal">
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+      (() => {
+        const progress = document.getElementById('read-progress');
+        window.addEventListener('scroll', () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          progress.style.width = max > 0 ? `${(window.scrollY / max) * 100}%` : '0%';
+        });
+
+        const commentList = document.getElementById('comment-list');
+        const countBadge = document.getElementById('comment-count');
+        const mainForm = document.getElementById('main-comment-form');
+        const mainError = document.getElementById('main-comment-error');
+        const isAuthenticated = {{ request.user.is_authenticated|yesno:"true,false" }};
+        const csrfToken = mainForm.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        let totalComments = {{ total_comments }};
+        const updateCount = () => {
+          totalComments += 1;
+          countBadge.textContent = `${totalComments} comment${totalComments === 1 ? '' : 's'}`;
+        };
+
+        const bindReplyButtons = (root = document) => {
+          root.querySelectorAll('[data-reply-for]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const form = document.getElementById(`reply-form-${btn.dataset.replyFor}`);
+              if (form) {
+                form.hidden = !form.hidden;
+                if (!form.hidden) form.querySelector('textarea')?.focus();
+              }
+            });
+          });
+          root.querySelectorAll('[data-cancel-reply]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const form = document.getElementById(`reply-form-${btn.dataset.cancelReply}`);
+              if (form) form.hidden = true;
+            });
+          });
+          root.querySelectorAll('.reply-form').forEach((form) => {
+            if (form.dataset.bound) return;
+            form.dataset.bound = '1';
+            form.addEventListener('submit', async (e) => {
+              e.preventDefault();
+              await submitCommentForm(form);
+            });
+          });
+        };
+
+        const createCommentNode = (c, isReply) => {
+          const div = document.createElement('div');
+          div.className = isReply ? 'reply-item' : 'comment-item';
+          div.id = `comment-${c.id}`;
+          if (!isReply) div.dataset.commentId = c.id;
+
+          const top = document.createElement('div');
+          top.className = 'comment-top';
+          if (isReply) top.style.marginBottom = '4px';
+
+          const author = document.createElement('div');
+          author.className = 'comment-author';
+          const avatar = document.createElement('span');
+          avatar.className = 'comment-avatar';
+          if (isReply) {
+            avatar.style.width = '28px';
+            avatar.style.height = '28px';
+            avatar.style.fontSize = '12px';
+          }
+          avatar.textContent = c.initial;
+          const info = document.createElement('div');
+          const strong = document.createElement('strong');
+          strong.textContent = c.author_name;
+          const small = document.createElement('small');
+          small.textContent = c.timestamp;
+          info.append(strong, small);
+          author.append(avatar, info);
+          top.appendChild(author);
+
+          if (!isReply) {
+            const replyBtn = document.createElement('button');
+            replyBtn.type = 'button';
+            replyBtn.className = 'reply-toggle';
+            replyBtn.dataset.replyFor = c.id;
+            replyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg> Reply';
+            top.appendChild(replyBtn);
+          }
+
+          const body = document.createElement('p');
+          body.className = 'comment-body';
+          body.textContent = c.body;
+          div.append(top, body);
+
+          if (!isReply) {
+            const replies = document.createElement('div');
+            replies.className = 'replies-list';
+            replies.id = `replies-${c.id}`;
+            replies.hidden = true;
+
+            const rForm = document.createElement('form');
+            rForm.className = 'reply-form';
+            rForm.id = `reply-form-${c.id}`;
+            rForm.method = 'post';
+            rForm.hidden = true;
+            rForm.innerHTML = `
+              <input type="hidden" name="parent_id" value="${c.id}">
+              ${isAuthenticated ? '' : '<input type="text" name="author_name" placeholder="Your name" required>'}
+              <textarea name="body" placeholder="Write a reply..." required style="min-height:74px;"></textarea>
+              <div style="display:flex;gap:10px;">
+                <button class="submit-btn" type="submit">Send Reply</button>
+                <button class="reply-toggle" type="button" data-cancel-reply="${c.id}">Cancel</button>
+              </div>
+            `;
+            div.append(replies, rForm);
+          }
+          return div;
+        };
+
+        async function submitCommentForm(form) {
+          mainError.hidden = true;
+          const bodyInput = form.querySelector('textarea[name="body"]');
+          const nameInput = form.querySelector('input[name="author_name"]');
+          const parentInput = form.querySelector('input[name="parent_id"]');
+          const body = bodyInput.value.trim();
+          if (!body) return;
+
+          const payload = {
+            body,
+            author_name: nameInput ? nameInput.value.trim() : '',
+            parent_id: parentInput ? parentInput.value : null,
+          };
+
+          const res = await fetch(window.location.href, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': csrfToken,
+              'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            mainError.textContent = data.error || 'Could not post comment.';
+            mainError.hidden = false;
+            return;
+          }
+          bodyInput.value = '';
+          const emptyMsg = document.getElementById('no-comments-msg');
+          if (emptyMsg) emptyMsg.remove();
+
+          const c = data.comment;
+          if (c.parent_id) {
+            const repliesWrap = document.getElementById(`replies-${c.parent_id}`);
+            if (repliesWrap) {
+              repliesWrap.hidden = false;
+              repliesWrap.appendChild(createCommentNode(c, true));
+            }
+            form.hidden = true;
+          } else {
+            const node = createCommentNode(c, false);
+            commentList.appendChild(node);
+            bindReplyButtons(node);
+          }
+          updateCount();
+        }
+
+        mainForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          await submitCommentForm(mainForm);
+        });
+
+        bindReplyButtons();
+      })();
+    </script>
+  </body>
+</html>

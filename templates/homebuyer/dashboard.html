@@ -1,0 +1,682 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Homebuyer Dashboard | Norvel Estates</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg: #faf6f2;
+        --sidebar-bg: #171310;
+        --sidebar-surface: rgb(255 255 255 / 6%);
+        --sidebar-border: rgb(255 255 255 / 10%);
+        --surface: #ffffff;
+        --surface-soft: #fff1e6;
+        --text: #1b1613;
+        --text-secondary: #534842;
+        --muted: #6b5e57;
+        --line: rgb(88 62 46 / 12%);
+        --accent: #ef6c2f;
+        --accent-deep: #c94514;
+        --green: #168567;
+        --green-soft: #e3f5ee;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 92% 0%, rgb(255 224 202 / 55%), transparent 38%),
+          var(--bg);
+        color: var(--text);
+        font: 16px/1.55 "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      a { color: inherit; text-decoration: none; }
+      button { font: inherit; color: inherit; }
+      svg { display: block; }
+
+      .workspace { min-height: 100vh; }
+
+      /* Sidebar */
+      .sidebar {
+        position: fixed;
+        z-index: 30;
+        inset: 0 auto 0 0;
+        display: flex;
+        width: 276px;
+        flex-direction: column;
+        padding: 26px 18px 20px;
+        background: linear-gradient(180deg, #1b1613 0%, #120f0d 100%);
+        color: #f7f2ed;
+        border-right: 1px solid var(--sidebar-border);
+        transition: transform .24s ease;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 8px;
+        font: 800 20px/1.2 "Manrope", sans-serif;
+        letter-spacing: -.4px;
+      }
+      .brand-mark {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        border-radius: 11px;
+        background: linear-gradient(145deg, #ff9a59, var(--accent));
+        color: #fff;
+        box-shadow: 0 8px 20px rgb(239 108 47 / 32%);
+      }
+      .brand-mark svg { width: 20px; height: 20px; }
+      .brand em { font-style: normal; color: #b7aba2; font-weight: 500; margin-left: 4px; }
+
+      .sidebar-label {
+        margin: 34px 10px 12px;
+        color: #978a81;
+        font: 700 11px "Manrope", sans-serif;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+      }
+      .side-nav { display: grid; gap: 6px; }
+      .side-link {
+        display: flex;
+        min-height: 46px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 14px;
+        border-radius: 12px;
+        color: #cfc4bc;
+        font-size: 15px;
+        font-weight: 600;
+        border: 1px solid transparent;
+        transition: background .16s ease, color .16s ease, transform .16s ease;
+      }
+      .side-link-left { display: flex; align-items: center; gap: 12px; }
+      .side-link svg { width: 18px; height: 18px; flex: none; }
+      .side-link:hover {
+        transform: translateX(2px);
+        background: var(--sidebar-surface);
+        color: #ffffff;
+      }
+      .side-link.is-active {
+        background: linear-gradient(105deg, rgb(239 108 47 / 24%), rgb(239 108 47 / 8%));
+        border-color: rgb(239 108 47 / 32%);
+        color: #ffab78;
+        font-weight: 700;
+        box-shadow: inset 3px 0 var(--accent);
+      }
+      .nav-badge {
+        padding: 2px 9px;
+        border-radius: 99px;
+        background: var(--accent);
+        color: #fff;
+        font: 700 12px "Manrope", sans-serif;
+      }
+
+      .sidebar-bottom { margin-top: auto; }
+      .site-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 18px 0;
+        padding: 12px;
+        border-radius: 14px;
+        background: var(--sidebar-surface);
+        border: 1px solid var(--sidebar-border);
+        transition: border-color .16s ease, background .16s ease;
+      }
+      .site-card:hover { border-color: rgb(239 108 47 / 45%); background: rgb(255 255 255 / 9%); }
+      .site-card-icon {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        flex: none;
+        place-items: center;
+        border-radius: 10px;
+        background: rgb(239 108 47 / 22%);
+        color: #ffab78;
+      }
+      .site-card-icon svg { width: 17px; height: 17px; }
+      .site-card strong, .site-card small { display: block; }
+      .site-card strong { font-size: 14px; color: #fff; }
+      .site-card small { font-size: 12px; color: #b7aba2; }
+
+      .sidebar-user {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 4px 0;
+        border-top: 1px solid var(--sidebar-border);
+      }
+      .avatar {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        flex: none;
+        place-items: center;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ff9a59, var(--accent));
+        color: #fff;
+        font: 800 15px "Manrope", sans-serif;
+      }
+      .user-copy { min-width: 0; flex: 1; }
+      .user-copy strong, .user-copy small {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .user-copy strong { font-size: 14px; color: #fff; }
+      .user-copy small { font-size: 12px; color: #a79b92; }
+      .logout-btn {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #b7aba2;
+        cursor: pointer;
+      }
+      .logout-btn:hover { background: rgb(239 108 47 / 22%); color: #ffab78; }
+      .logout-btn svg { width: 18px; height: 18px; }
+
+      /* Main Content */
+      .main-content { min-height: 100vh; margin-left: 276px; }
+      .topbar {
+        position: sticky;
+        z-index: 10;
+        top: 0;
+        display: flex;
+        min-height: 80px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 0 34px;
+        border-bottom: 1px solid var(--line);
+        background: rgb(250 246 242 / 88%);
+        backdrop-filter: blur(18px);
+      }
+      .topbar-left { display: flex; align-items: center; gap: 14px; }
+      .mobile-menu-btn {
+        display: none;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        cursor: pointer;
+      }
+      .mobile-menu-btn svg { width: 20px; height: 20px; }
+      .breadcrumb { margin: 0 0 2px; color: var(--muted); font-size: 13px; font-weight: 500; }
+      .topbar h1 { margin: 0; font: 800 22px/1.2 "Manrope", sans-serif; letter-spacing: -.4px; }
+      .cta-btn {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 0 18px;
+        border-radius: 99px;
+        background: linear-gradient(120deg, #ff8a4c, var(--accent));
+        color: #fff;
+        font: 700 14px "Manrope", sans-serif;
+        white-space: nowrap;
+        box-shadow: 0 8px 18px rgb(239 108 47 / 24%);
+      }
+      .cta-btn:hover { background: linear-gradient(120deg, #f97836, var(--accent-deep)); }
+      .cta-btn svg { width: 16px; height: 16px; flex: none; }
+
+      .page-content {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 28px 34px 44px;
+      }
+
+      /* Welcome Hero Card */
+      .welcome-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr);
+        gap: 24px;
+        align-items: center;
+        padding: 30px 32px;
+        margin-bottom: 24px;
+        border-radius: 22px;
+        background:
+          radial-gradient(circle at 90% 15%, rgb(239 108 47 / 30%), transparent 42%),
+          linear-gradient(145deg, #1d1714 0%, #120f0d 100%);
+        color: #f9f5f0;
+        box-shadow: 0 20px 48px rgb(24 16 11 / 16%);
+      }
+      .eyebrow {
+        margin: 0 0 8px;
+        color: #ff9f68;
+        font: 800 11px "Manrope", sans-serif;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+      }
+      .welcome-hero h2 {
+        margin: 0;
+        font: 600 clamp(26px, 3.2vw, 36px)/1.18 "Playfair Display", Georgia, serif;
+        color: #fff;
+      }
+      .welcome-hero h2 i { font-style: italic; color: #ffab78; }
+      .welcome-hero p.sub {
+        margin: 10px 0 0;
+        color: #cfc3ba;
+        font-size: 15px;
+        max-width: 520px;
+      }
+      .stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .stat-glass {
+        padding: 16px 14px;
+        border-radius: 16px;
+        background: rgb(255 255 255 / 7%);
+        border: 1px solid rgb(255 255 255 / 12%);
+        backdrop-filter: blur(12px);
+      }
+      .stat-icon {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border-radius: 10px;
+        background: rgb(239 108 47 / 22%);
+        color: #ffab78;
+        margin-bottom: 10px;
+      }
+      .stat-icon svg { width: 17px; height: 17px; }
+      .stat-glass strong { display: block; font: 800 24px/1.1 "Manrope", sans-serif; color: #fff; }
+      .stat-glass span { display: block; margin-top: 4px; font-size: 13px; color: #c7bbb2; }
+
+      /* Lower Content */
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: var(--surface);
+        box-shadow: 0 14px 36px rgb(88 50 26 / 6%);
+        padding: 26px;
+      }
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+      .panel-head h3 { margin: 0; font: 800 20px "Manrope", sans-serif; }
+      .panel-head p { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+
+      .thread-list { display: grid; gap: 14px; }
+      .thread-card {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr) auto;
+        gap: 18px;
+        align-items: center;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #fffdfb;
+        transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+      }
+      .thread-card:hover {
+        transform: translateY(-2px);
+        border-color: rgb(239 108 47 / 45%);
+        box-shadow: 0 12px 26px rgb(88 50 26 / 8%);
+      }
+      .thread-thumb {
+        width: 112px;
+        height: 86px;
+        border-radius: 13px;
+        overflow: hidden;
+        background: #2b221d;
+      }
+      .thread-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .thread-main { min-width: 0; }
+      .thread-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .thread-title-row h4 { margin: 0; font: 800 18px "Manrope", sans-serif; }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 11px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 700;
+        background: var(--surface-soft);
+        color: var(--accent-deep);
+      }
+      .badge-unread { background: var(--green-soft); color: var(--green); }
+      .thread-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 5px 0 6px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .thread-meta svg { width: 14px; height: 14px; color: var(--accent); flex: none; }
+      .thread-preview {
+        margin: 0;
+        color: #3d342f;
+        font-size: 15px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .open-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 0 18px;
+        border-radius: 12px;
+        background: linear-gradient(120deg, #ff8a4c, var(--accent));
+        color: #fff;
+        font: 700 14px "Manrope", sans-serif;
+        white-space: nowrap;
+      }
+      .open-btn svg { width: 16px; height: 16px; }
+
+      .empty-card {
+        padding: 46px 24px;
+        border: 1px dashed rgb(88 62 46 / 24%);
+        border-radius: 18px;
+        background: #fffdfb;
+        text-align: center;
+      }
+      .empty-icon {
+        display: inline-grid;
+        width: 54px;
+        height: 54px;
+        place-items: center;
+        margin-bottom: 14px;
+        border-radius: 16px;
+        background: var(--surface-soft);
+        color: var(--accent-deep);
+      }
+      .empty-icon svg { width: 24px; height: 24px; }
+      .empty-card h4 { margin: 0 0 8px; font: 800 19px "Manrope", sans-serif; }
+      .empty-card p { margin: 0 0 20px; color: var(--muted); font-size: 15px; max-width: 420px; margin-inline: auto; }
+
+      .sidebar-scrim { display: none; }
+
+      @media (max-width: 980px) {
+        .sidebar { transform: translateX(-101%); }
+        body.sidebar-open .sidebar { transform: translateX(0); }
+        .main-content { margin-left: 0; }
+        .mobile-menu-btn { display: grid; flex: none; }
+        .sidebar-scrim {
+          position: fixed;
+          z-index: 25;
+          inset: 0;
+          border: 0;
+          background: rgb(20 15 12 / 52%);
+        }
+        body.sidebar-open .sidebar-scrim { display: block; }
+        .welcome-hero { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 680px) {
+        .topbar {
+          min-height: 64px;
+          padding: 10px 16px;
+          gap: 10px;
+        }
+        .topbar-left { min-width: 0; flex: 1; gap: 11px; }
+        .topbar-title-wrap { min-width: 0; }
+        .breadcrumb {
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: .5px;
+          text-transform: uppercase;
+          color: var(--accent-deep);
+        }
+        .topbar h1 {
+          font-size: 18px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .mobile-menu-btn {
+          width: 40px;
+          height: 40px;
+          border-radius: 11px;
+          box-shadow: 0 2px 8px rgb(88 50 26 / 6%);
+        }
+        .cta-btn {
+          min-height: 38px;
+          padding: 0 14px;
+          font-size: 13px;
+          gap: 6px;
+        }
+        .cta-btn svg { width: 15px; height: 15px; }
+        .page-content { padding: 18px 16px 32px; }
+        .stats-row { grid-template-columns: 1fr; }
+        .thread-card { grid-template-columns: 1fr; }
+        .thread-thumb { width: 100%; height: 170px; }
+        .open-btn { width: 100%; justify-content: center; }
+      }
+      @media (max-width: 400px) {
+        .cta-btn .cta-suffix { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="workspace">
+      <button class="sidebar-scrim" type="button" aria-label="Close navigation" data-sidebar-close></button>
+
+      <aside class="sidebar" id="buyer-sidebar">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3V10.5Z"/><path d="M9 21v-6h6v6"/></svg>
+          </span>
+          <span>Norvel<em>Estates</em></span>
+        </a>
+
+        <div class="sidebar-label">Client Portal</div>
+        <nav class="side-nav" aria-label="Homebuyer navigation">
+          <a class="side-link is-active" href="{% url 'homebuyer:dashboard' %}">
+            <span class="side-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              <span>Overview</span>
+            </span>
+          </a>
+          <a class="side-link" href="#tour-chats">
+            <span class="side-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>Tour Chats</span>
+            </span>
+            {% if total_unread %}<span class="nav-badge">{{ total_unread }}</span>{% endif %}
+          </a>
+          <a class="side-link" href="/properties.html">
+            <span class="side-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span>Properties</span>
+            </span>
+          </a>
+          <a class="side-link" href="/blogs.html">
+            <span class="side-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>Norvel Journal</span>
+            </span>
+          </a>
+          <a class="side-link" href="/contact.html">
+            <span class="side-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span>Contact Advisor</span>
+            </span>
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <a class="site-card" href="/">
+            <span class="site-card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            </span>
+            <span>
+              <strong>Public Website</strong>
+              <small>Explore all listings</small>
+            </span>
+          </a>
+
+          <div class="sidebar-user">
+            <span class="avatar">{{ request.user.get_short_name|default:request.user.username|slice:":1"|upper }}</span>
+            <span class="user-copy">
+              <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+              <small>{{ request.user.email|default:"Homebuyer" }}</small>
+            </span>
+            <form method="post" action="{% url 'auth_app:logout' %}" style="margin:0;">
+              {% csrf_token %}
+              <button class="logout-btn" type="submit" aria-label="Sign out" title="Sign out">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="mobile-menu-btn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="buyer-sidebar" data-sidebar-toggle>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <div class="topbar-title-wrap">
+              <p class="breadcrumb">Client Portal / Overview</p>
+              <h1>Dashboard</h1>
+            </div>
+          </div>
+          <a class="cta-btn" href="/properties.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+            <span>Browse<span class="cta-suffix"> Homes</span></span>
+          </a>
+        </header>
+
+        <div class="page-content">
+          <section class="welcome-hero">
+            <div>
+              <p class="eyebrow">Your Private Search</p>
+              <h2>Welcome back, <i>{{ request.user.get_short_name|default:request.user.username }}.</i></h2>
+              <p class="sub">Track your property tour conversations, share photos or documents, and hear directly from Norvel advisors.</p>
+            </div>
+            <div class="stats-row">
+              <div class="stat-glass">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <strong>{{ threads|length }}</strong>
+                <span>Tour Chat{{ threads|length|pluralize }}</span>
+              </div>
+              <div class="stat-glass">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"/></svg>
+                </div>
+                <strong>{{ total_unread }}</strong>
+                <span>New Repl{{ total_unread|pluralize:"y,ies" }}</span>
+              </div>
+              <div class="stat-glass">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </div>
+                <strong>{{ scheduled_count }}</strong>
+                <span>Scheduled</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="tour-chats" aria-label="Your tour conversations">
+            <div class="panel-head">
+              <div>
+                <h3>Your Tour Conversations</h3>
+                <p>Select any property below to open your live chat with our admin team.</p>
+              </div>
+            </div>
+
+            {% if threads %}
+              <div class="thread-list">
+                {% for thread in threads %}
+                  <a class="thread-card" href="{% url 'homebuyer:tour_chat' %}?thread={{ thread.pk }}">
+                    <div class="thread-thumb">
+                      {% if thread.property_ref and thread.property_ref.image %}
+                        <img src="{{ thread.property_ref.image.url }}" alt="{{ thread.property_title }}">
+                      {% else %}
+                        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=500&q=80" alt="{{ thread.property_title }}">
+                      {% endif %}
+                    </div>
+                    <div class="thread-main">
+                      <div class="thread-title-row">
+                        <h4>{{ thread.property_title }}</h4>
+                        <span class="badge">{{ thread.get_status_display }}</span>
+                        {% if thread.unread_count %}
+                          <span class="badge badge-unread">{{ thread.unread_count }} new</span>
+                        {% endif %}
+                      </div>
+                      <p class="thread-meta">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <span>{{ thread.property_location|default:"Port Harcourt" }}{% if thread.property_price %} · {{ thread.property_price }}{% endif %}</span>
+                      </p>
+                      <p class="thread-preview">
+                        {% if thread.last_message %}
+                          <strong>{% if thread.last_message.is_admin_reply %}Norvel Advisor{% else %}You{% endif %}:</strong>
+                          {% if thread.last_message.body %}{{ thread.last_message.body }}{% else %}Sent an attachment{% endif %}
+                        {% else %}
+                          Open chat to request a viewing time with our advisor.
+                        {% endif %}
+                      </p>
+                    </div>
+                    <span class="open-btn">
+                      Open Chat
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </span>
+                  </a>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="empty-card">
+                <div class="empty-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <h4>No tour conversations yet</h4>
+                <p>Explore our curated collection and click <strong>Book a tour</strong> on any house to chat directly with our admin team.</p>
+                <a class="open-btn" href="/properties.html">
+                  Explore Properties
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+              </div>
+            {% endif %}
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      (() => {
+        const toggle = document.querySelector('[data-sidebar-toggle]');
+        const closeBtn = document.querySelector('[data-sidebar-close]');
+        const closeSidebar = () => {
+          document.body.classList.remove('sidebar-open');
+          toggle?.setAttribute('aria-expanded', 'false');
+        };
+        toggle?.addEventListener('click', () => {
+          const isOpen = document.body.classList.toggle('sidebar-open');
+          toggle.setAttribute('aria-expanded', String(isOpen));
+        });
+        closeBtn?.addEventListener('click', closeSidebar);
+        document.querySelectorAll('.side-link').forEach((link) => {
+          link.addEventListener('click', closeSidebar);
+        });
+      })();
+    </script>
+  </body>
+</html>

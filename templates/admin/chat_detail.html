@@ -1,0 +1,286 @@
+{% extends "admin/base.html" %}
+{% block page_actions %}
+  <a class="button button-secondary" href="{% url 'admin:chat_list' %}">← All tour chats</a>
+{% endblock %}
+{% block content %}
+  <div class="admin-chat-layout">
+    <aside class="panel form-panel admin-chat-meta">
+      {% if thread.property_ref and thread.property_ref.image %}
+        <a href="{% url 'admin:property_update' thread.property_ref.pk %}" style="display:block;margin:-8px 0 16px;border-radius:14px;overflow:hidden;height:165px;">
+          <img src="{{ thread.property_ref.image.url }}" alt="{{ thread.property_title }}" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </a>
+      {% else %}
+        <div style="margin:-8px 0 16px;border-radius:14px;overflow:hidden;height:165px;background:#2b221d;">
+          <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80" alt="{{ thread.property_title }}" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+      {% endif %}
+      <p class="eyebrow">TOUR INQUIRY</p>
+      <h2>
+        {% if thread.property_ref %}
+          <a href="{% url 'admin:property_update' thread.property_ref.pk %}" style="color:inherit;text-decoration:underline;text-decoration-color:rgb(239 108 47 / 45%);">{{ thread.property_title }}</a>
+        {% else %}
+          {{ thread.property_title }}
+        {% endif %}
+      </h2>
+      {% if thread.property_location %}<p class="welcome-copy">{{ thread.property_location }}</p>{% endif %}
+      {% if thread.property_price %}<p style="font:800 20px 'Manrope',sans-serif;color:var(--accent-deep);margin:12px 0 0;">{{ thread.property_price }}</p>{% endif %}
+      {% if thread.property_ref %}
+        <div style="margin-top:14px;">
+          <a class="button button-secondary" style="width:100%;" href="{% url 'admin:property_update' thread.property_ref.pk %}">View property details →</a>
+        </div>
+      {% else %}
+        <div style="margin-top:14px;">
+          <a class="button button-secondary" style="width:100%;" href="{% url 'admin:property_list' %}?q={{ thread.property_title|urlencode }}">Find in properties →</a>
+        </div>
+      {% endif %}
+
+      <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--line);">
+        <p class="eyebrow">HOMEBUYER</p>
+        <div class="person-cell" style="margin-top:8px;">
+          <span class="person-avatar">{{ thread.homebuyer.get_short_name|default:thread.homebuyer.username|slice:":1"|upper }}</span>
+          <span>
+            <strong>{{ thread.homebuyer.get_full_name|default:thread.homebuyer.username }}</strong>
+            <small>{{ thread.homebuyer.email|default:thread.homebuyer.username }}</small>
+          </span>
+        </div>
+        {% if thread.homebuyer.norvel_profile.whatsapp_number %}
+          <div style="margin-top:14px;">
+            <a class="button button-secondary" style="width:100%;" href="https://wa.me/{{ thread.homebuyer.norvel_profile.whatsapp_digits }}" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              WhatsApp: {{ thread.homebuyer.norvel_profile.whatsapp_number }}
+            </a>
+          </div>
+        {% endif %}
+      </div>
+
+      <form method="post" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:10px;">
+        {% csrf_token %}
+        <label for="chat-status-select" style="font-size:14px;font-weight:700;">Inquiry Status</label>
+        <div style="display:flex;gap:10px;">
+          <select id="chat-status-select" name="status" style="flex:1;min-height:42px;padding:0 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-solid);color:var(--text);font-size:15px;">
+            {% for value,label in status_choices %}
+              <option value="{{ value }}" {% if thread.status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button class="button button-secondary" type="submit">Update</button>
+        </div>
+      </form>
+    </aside>
+
+    <section class="panel admin-chat-panel" aria-label="Conversation">
+      <div class="admin-chat-header">
+        <div>
+          <h2>Conversation with {{ thread.homebuyer.get_short_name|default:thread.homebuyer.username }}</h2>
+          <p class="panel-subtitle">Send messages, images, videos, or documents in real time.</p>
+        </div>
+        <span class="status-badge {% if thread.status == 'scheduled' %}status-available{% elif thread.status == 'closed' %}status-draft{% else %}status-under_offer{% endif %}" id="admin-chat-status">
+          {{ thread.get_status_display }}
+        </span>
+      </div>
+
+      <div class="admin-chat-messages" id="admin-chat-messages">
+        {% for msg in chat_messages %}
+          <div class="chat-bubble {% if msg.is_admin_reply %}is-admin{% else %}is-buyer{% endif %}" data-msg-id="{{ msg.pk }}">
+            {% if msg.body %}<div>{{ msg.body|linebreaksbr }}</div>{% endif %}
+            {% if msg.attachment %}
+              <div class="chat-attachment">
+                {% if msg.attachment_kind == 'image' %}
+                  <a href="{{ msg.attachment.url }}" target="_blank" rel="noopener"><img src="{{ msg.attachment.url }}" alt="{{ msg.attachment_name }}"></a>
+                {% elif msg.attachment_kind == 'video' %}
+                  <video controls preload="metadata" src="{{ msg.attachment.url }}"></video>
+                {% elif msg.attachment_kind == 'audio' %}
+                  <audio controls preload="metadata" src="{{ msg.attachment.url }}"></audio>
+                {% else %}
+                  <a class="chat-doc-link" href="{{ msg.attachment.url }}" target="_blank" rel="noopener" download><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> {{ msg.attachment_name|default:"Download attachment" }}</a>
+                {% endif %}
+              </div>
+            {% endif %}
+            <small>{% if msg.is_admin_reply %}You (Admin){% else %}{{ thread.homebuyer.get_short_name|default:thread.homebuyer.username }}{% endif %} · {{ msg.created_at|date:"d M, g:i A" }}</small>
+          </div>
+        {% empty %}
+          <div class="empty-state" id="admin-chat-empty">
+            <span class="empty-icon">✉</span>
+            <strong>No messages yet</strong>
+            <span>Send a message or attach a photo, video, or document below.</span>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="admin-chat-composer">
+        <p class="chat-upload-error" id="admin-chat-error" hidden></p>
+        <div class="chat-file-preview" id="admin-file-preview" hidden>
+          <span id="admin-file-name" style="display:inline-flex;align-items:center;gap:8px;"></span>
+          <button type="button" id="admin-file-clear" aria-label="Remove attachment">×</button>
+        </div>
+        <form class="admin-chat-form" id="admin-chat-form" method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input id="admin-chat-file" type="file" name="attachment" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.ppt,.pptx,.zip" hidden>
+          <button class="button button-secondary chat-attach-btn" type="button" id="admin-attach-btn" title="Attach image, video, or document" aria-label="Attach image, video, or document"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+          <input id="admin-chat-input" type="text" name="body" placeholder="Write a reply or attach a file..." autocomplete="off">
+          <button class="button button-primary" id="admin-send-btn" type="submit">Send reply</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const container = document.getElementById('admin-chat-messages');
+      const form = document.getElementById('admin-chat-form');
+      const input = document.getElementById('admin-chat-input');
+      const fileInput = document.getElementById('admin-chat-file');
+      const attachBtn = document.getElementById('admin-attach-btn');
+      const filePreview = document.getElementById('admin-file-preview');
+      const fileName = document.getElementById('admin-file-name');
+      const fileClear = document.getElementById('admin-file-clear');
+      const errorBox = document.getElementById('admin-chat-error');
+      const sendBtn = document.getElementById('admin-send-btn');
+      const pollUrl = "{% url 'admin:chat_messages' thread.pk %}";
+      const csrfToken = form.querySelector('[name=csrfmiddlewaretoken]').value;
+
+      let lastSignature = [...container.querySelectorAll('[data-msg-id]')].map(el => el.dataset.msgId).join(',');
+
+      const scrollToBottom = () => { container.scrollTop = container.scrollHeight; };
+      scrollToBottom();
+
+      attachBtn.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', () => {
+        errorBox.hidden = true;
+        if (fileInput.files.length) {
+          fileName.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`;
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = fileInput.files[0].name;
+          fileName.appendChild(nameSpan);
+          filePreview.hidden = false;
+        } else {
+          filePreview.hidden = true;
+        }
+      });
+      fileClear.addEventListener('click', () => {
+        fileInput.value = '';
+        filePreview.hidden = true;
+      });
+
+      const buildAttachmentNode = (m) => {
+        if (!m.attachment_url) return null;
+        const wrap = document.createElement('div');
+        wrap.className = 'chat-attachment';
+        if (m.attachment_kind === 'image') {
+          const link = document.createElement('a');
+          link.href = m.attachment_url;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          const img = document.createElement('img');
+          img.src = m.attachment_url;
+          img.alt = m.attachment_name || 'Image attachment';
+          link.appendChild(img);
+          wrap.appendChild(link);
+        } else if (m.attachment_kind === 'video') {
+          const video = document.createElement('video');
+          video.controls = true;
+          video.preload = 'metadata';
+          video.src = m.attachment_url;
+          wrap.appendChild(video);
+        } else if (m.attachment_kind === 'audio') {
+          const audio = document.createElement('audio');
+          audio.controls = true;
+          audio.preload = 'metadata';
+          audio.src = m.attachment_url;
+          wrap.appendChild(audio);
+        } else {
+          const doc = document.createElement('a');
+          doc.className = 'chat-doc-link';
+          doc.href = m.attachment_url;
+          doc.target = '_blank';
+          doc.rel = 'noopener';
+          doc.setAttribute('download', '');
+          doc.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+          const docName = document.createElement('span');
+          docName.textContent = m.attachment_name || 'Download attachment';
+          doc.appendChild(docName);
+          wrap.appendChild(doc);
+        }
+        return wrap;
+      };
+
+      const renderMessages = (messages) => {
+        const sig = messages.map(m => m.id).join(',');
+        if (sig === lastSignature) return;
+        lastSignature = sig;
+        if (!messages.length) return;
+        const empty = document.getElementById('admin-chat-empty');
+        if (empty) empty.remove();
+        container.innerHTML = '';
+        messages.forEach((m) => {
+          const bubble = document.createElement('div');
+          bubble.className = `chat-bubble ${m.is_admin_reply ? 'is-admin' : 'is-buyer'}`;
+          bubble.dataset.msgId = m.id;
+          if (m.body) {
+            const body = document.createElement('div');
+            body.textContent = m.body;
+            bubble.appendChild(body);
+          }
+          const attachmentNode = buildAttachmentNode(m);
+          if (attachmentNode) bubble.appendChild(attachmentNode);
+          const meta = document.createElement('small');
+          meta.textContent = `${m.is_admin_reply ? 'You (Admin)' : m.sender} · ${m.timestamp}`;
+          bubble.appendChild(meta);
+          container.appendChild(bubble);
+        });
+        scrollToBottom();
+      };
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorBox.hidden = true;
+        const text = input.value.trim();
+        const hasFile = fileInput.files.length > 0;
+        if (!text && !hasFile) return;
+
+        const formData = new FormData();
+        formData.append('body', text);
+        if (hasFile) formData.append('attachment', fileInput.files[0]);
+
+        sendBtn.disabled = true;
+        try {
+          const res = await fetch(window.location.href, {
+            method: 'POST',
+            headers: {
+              'X-CSRFToken': csrfToken,
+              'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: formData,
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            errorBox.textContent = data.error || 'Could not send reply.';
+            errorBox.hidden = false;
+            return;
+          }
+          input.value = '';
+          fileInput.value = '';
+          filePreview.hidden = true;
+          const pollRes = await fetch(pollUrl);
+          if (pollRes.ok) {
+            const pollData = await pollRes.json();
+            renderMessages(pollData.messages);
+          }
+        } catch (_) {
+          errorBox.textContent = 'Network error. Please try again.';
+          errorBox.hidden = false;
+        } finally {
+          sendBtn.disabled = false;
+        }
+      });
+
+      setInterval(async () => {
+        try {
+          const res = await fetch(pollUrl);
+          if (!res.ok) return;
+          const data = await res.json();
+          renderMessages(data.messages);
+        } catch (_) {}
+      }, 4000);
+    })();
+  </script>
+{% endblock %}

@@ -1,0 +1,302 @@
+import tempfile
+
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+from .models import BlogComment, BlogPost, Property, TourChatMessage, TourChatThread
+
+
+class TourChatAndNavTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.homebuyer = user_model.objects.create_user(
+            username='buyer@example.com',
+            email='buyer@example.com',
+            first_name='Ada',
+            password='Buyer-Password-123!',
+        )
+        self.admin_user = user_model.objects.create_user(
+            username='admin-agent',
+            email='admin@norvel.test',
+            first_name='Chidi',
+            password='Admin-Password-123!',
+            is_staff=True,
+            is_superuser=True,
+        )
+        self.property = Property.objects.create(
+            title='Rumueprikom Villa',
+            address='10 Old GRA Road',
+            location='Old GRA, Port Harcourt',
+            price='685000000',
+        )
+
+    def test_book_tour_requires_login(self):
+        url = f"{reverse('homebuyer:tour_chat')}?property=Rumueprikom+Villa"
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse('auth_app:signin'), response.url)
+
+    def test_homebuyer_can_chat_with_admin_about_property(self):
+        self.client.force_login(self.homebuyer)
+        chat_url = (
+            f"{reverse('homebuyer:tour_chat')}"
+            "?property=Rumueprikom+Villa&location=Old+GRA%2C+Port+Harcourt&price=%E2%82%A6685%2C000%2C000"
+        )
+        response = self.client.get(chat_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Rumueprikom Villa')
+
+        thread = TourChatThread.objects.get(homebuyer=self.homebuyer, property_title='Rumueprikom Villa')
+        self.assertEqual(thread.property_ref, self.property)
+
+        post_resp = self.client.post(
+            f"{reverse('homebuyer:tour_chat')}?thread={thread.pk}",
+            {'body': 'Hello, can I tour this Friday at 11 AM?'},
+        )
+        self.assertEqual(post_resp.status_code, 302)
+        self.assertEqual(thread.messages.count(), 1)
+        self.assertFalse(thread.messages.first().is_admin_reply)
+
+        # Admin views inbox and replies
+        self.client.force_login(self.admin_user)
+        inbox_resp = self.client.get(reverse('admin:chat_list'))
+        self.assertEqual(inbox_resp.status_code, 200)
+        self.assertContains(inbox_resp, 'Rumueprikom Villa')
+
+        detail_url = reverse('admin:chat_detail', args=[thread.pk])
+        reply_resp = self.client.post(detail_url, {'body': 'Yes, Friday at 11 AM is confirmed!'})
+        self.assertEqual(reply_resp.status_code, 302)
+        self.assertEqual(TourChatMessage.objects.filter(thread=thread, is_admin_reply=True).count(), 1)
+
+        # Homebuyer sees reply on dashboard & chat polling endpoint
+        self.client.force_login(self.homebuyer)
+        dash_resp = self.client.get(reverse('homebuyer:dashboard'))
+        self.assertEqual(dash_resp.status_code, 200)
+        self.assertContains(dash_resp, 'Yes, Friday at 11 AM is confirmed!')
+
+        poll_resp = self.client.get(reverse('homebuyer:tour_chat_messages', args=[thread.pk]))
+        self.assertEqual(poll_resp.status_code, 200)
+        self.assertEqual(len(poll_resp.json()['messages']), 2)
+
+    def test_signin_button_turns_to_dashboard_when_authenticated(self):
+        # Logged out -> Sign In
+        anon_resp = self.client.get('/')
+        self.assertContains(anon_resp, '<span>Sign In</span>')
+        self.assertNotContains(anon_resp, '<span>Dashboard</span>')
+
+        # Homebuyer -> Dashboard pointing to /homebuyer/
+        self.client.force_login(self.homebuyer)
+        buyer_resp = self.client.get('/')
+        self.assertContains(buyer_resp, '<span>Dashboard</span>')
+        self.assertContains(buyer_resp, f'href="{reverse("homebuyer:dashboard")}"')
+
+        # Staff/Admin -> Dashboard pointing to /admin/
+        self.client.force_login(self.admin_user)
+        admin_resp = self.client.get('/properties.html')
+        self.assertContains(admin_resp, '<span>Dashboard</span>')
+        self.assertContains(admin_resp, f'href="{reverse("admin:index")}"')
+
+    def test_ajax_chat_uploads_for_images_videos_and_documents(self):
+        with tempfile.TemporaryDirectory() as media_dir:
+            with override_settings(MEDIA_ROOT=media_dir):
+                self.client.force_login(self.homebuyer)
+                thread = TourChatThread.objects.create(
+                    homebuyer=self.homebuyer,
+                    property_ref=self.property,
+                    property_title='Rumueprikom Villa',
+                )
+                # Homebuyer uploads an image via AJAX
+                image_file = SimpleUploadedFile('floorplan.png', b'\x89PNG\r\n\x1a\n', content_type='image/png')
+                img_resp = self.client.post(
+                    f"{reverse('homebuyer:tour_chat')}?thread={thread.pk}",
+                    {'body': 'Here is the plot image', 'attachment': image_file},
+                    HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+                )
+                self.assertEqual(img_resp.status_code, 200)
+                img_data = img_resp.json()
+                self.assertTrue(img_data['ok'])
+                self.assertEqual(img_data['message']['attachment_kind'], 'image')
+                self.assertEqual(img_data['message']['attachment_name'], 'floorplan.png')
+
+                # Reject unsupported executable file
+                bad_file = SimpleUploadedFile('script.exe', b'MZ', content_type='application/octet-stream')
+                bad_resp = self.client.post(
+                    f"{reverse('homebuyer:tour_chat')}?thread={thread.pk}",
+                    {'body': '', 'attachment': bad_file},
+                    HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+                )
+                self.assertEqual(bad_resp.status_code, 400)
+                self.assertFalse(bad_resp.json()['ok'])
+
+                # Admin uploads a video and a PDF document via AJAX
+                self.client.force_login(self.admin_user)
+                video_file = SimpleUploadedFile('walkthrough.mp4', b'fake-mp4', content_type='video/mp4')
+                vid_resp = self.client.post(
+                    reverse('admin:chat_detail', args=[thread.pk]),
+                    {'body': 'Video walkthrough attached', 'attachment': video_file},
+                    HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+                )
+                self.assertEqual(vid_resp.status_code, 200)
+                self.assertEqual(vid_resp.json()['message']['attachment_kind'], 'video')
+
+                doc_file = SimpleUploadedFile('brochure.pdf', b'%PDF-1.4', content_type='application/pdf')
+                doc_resp = self.client.post(
+                    reverse('admin:chat_detail', args=[thread.pk]),
+                    {'body': '', 'attachment': doc_file},
+                    HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+                )
+                self.assertEqual(doc_resp.status_code, 200)
+                self.assertEqual(doc_resp.json()['message']['attachment_kind'], 'document')
+                self.assertEqual(thread.messages.count(), 3)
+
+    def test_admin_created_property_shows_on_home_and_properties_page(self):
+        self.client.force_login(self.admin_user)
+        resp = self.client.post(
+            reverse('admin:property_create'),
+            {
+                'title': 'Admin Live Mansion',
+                'address': '101 Tombia Extension',
+                'location': 'GRA Phase 2, Port Harcourt',
+                'property_type': Property.PropertyType.HOUSE,
+                'listing_type': Property.ListingType.SALE,
+                'status': Property.Status.AVAILABLE,
+                'price': '450000000',
+                'bedrooms': 5,
+                'bathrooms': 6,
+                'area_sqm': '650',
+                'description': 'Real property created from admin dashboard.',
+                'featured': True,
+            },
+        )
+        self.assertEqual(resp.status_code, 302)
+        home_resp = self.client.get('/')
+        self.assertContains(home_resp, 'Admin Live Mansion')
+        props_resp = self.client.get('/properties.html')
+        self.assertContains(props_resp, 'Admin Live Mansion')
+
+    def test_admin_blog_crud_and_public_rendering(self):
+        self.client.force_login(self.admin_user)
+        create_resp = self.client.post(
+            reverse('admin:blog_create'),
+            {
+                'title': 'Port Harcourt Market Update',
+                'category': 'MARKET REPORT',
+                'read_time_minutes': 6,
+                'author_name': 'Chidi Admin',
+                'excerpt': 'A fresh look at residential demand in Old GRA.',
+                'content': 'Full article content for Port Harcourt buyers.',
+                'featured': True,
+                'published': True,
+            },
+        )
+        self.assertEqual(create_resp.status_code, 302)
+        post = BlogPost.objects.get(title='Port Harcourt Market Update')
+
+        blogs_resp = self.client.get('/blogs.html')
+        self.assertEqual(blogs_resp.status_code, 200)
+        self.assertContains(blogs_resp, 'Port Harcourt Market Update')
+
+        detail_resp = self.client.get(reverse('blog-detail', args=[post.slug]))
+        self.assertEqual(detail_resp.status_code, 200)
+        self.assertContains(detail_resp, 'Full article content for Port Harcourt buyers.')
+
+        del_resp = self.client.post(reverse('admin:blog_delete', args=[post.pk]))
+        self.assertEqual(del_resp.status_code, 302)
+        self.assertFalse(BlogPost.objects.filter(pk=post.pk).exists())
+
+    def test_blog_comments_and_nested_replies(self):
+        post = BlogPost.objects.create(
+            title='Guide to Old GRA',
+            excerpt='Quiet streets and leafy avenues.',
+            content='Detailed guide body.',
+            published=True,
+        )
+        detail_url = reverse('blog-detail', args=[post.slug])
+
+        # Visitor posts top-level comment via AJAX
+        comment_resp = self.client.post(
+            detail_url,
+            {'author_name': 'Timi O.', 'body': 'Great insights on Old GRA!'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(comment_resp.status_code, 200)
+        comment_data = comment_resp.json()
+        self.assertTrue(comment_data['ok'])
+        parent_id = comment_data['comment']['id']
+
+        # Signed-in user posts a nested reply
+        self.client.force_login(self.homebuyer)
+        reply_resp = self.client.post(
+            detail_url,
+            {'parent_id': parent_id, 'body': 'Totally agree with this!'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(reply_resp.status_code, 200)
+        self.assertEqual(reply_resp.json()['comment']['parent_id'], parent_id)
+        self.assertEqual(BlogComment.objects.filter(post=post).count(), 2)
+
+        page_resp = self.client.get(detail_url)
+        self.assertContains(page_resp, 'Great insights on Old GRA!')
+        self.assertContains(page_resp, 'Totally agree with this!')
+
+    def test_admin_chat_links_to_property_record(self):
+        thread = TourChatThread.objects.create(
+            homebuyer=self.homebuyer,
+            property_ref=self.property,
+            property_title=self.property.title,
+            property_location=self.property.location,
+        )
+        self.client.force_login(self.admin_user)
+        resp = self.client.get(reverse('admin:chat_detail', args=[thread.pk]))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, reverse('admin:property_update', args=[self.property.pk]))
+
+    def test_signup_whatsapp_number_visible_to_admin(self):
+        signup_resp = self.client.post(
+            reverse('public-signup'),
+            {
+                'full_name': 'Ngozi Eze',
+                'email': 'ngozi@example.com',
+                'whatsapp_number': '08012345678',
+                'password1': 'StrongPass-991!',
+                'password2': 'StrongPass-991!',
+                'terms_accepted': True,
+            },
+        )
+        self.assertEqual(signup_resp.status_code, 302)
+        buyer = get_user_model().objects.get(email='ngozi@example.com')
+        self.assertEqual(buyer.norvel_profile.whatsapp_number, '08012345678')
+        self.assertEqual(buyer.norvel_profile.whatsapp_digits, '2348012345678')
+
+        self.client.force_login(self.admin_user)
+        buyers_resp = self.client.get(reverse('admin:homebuyer_list'))
+        self.assertContains(buyers_resp, 'https://wa.me/2348012345678')
+
+        thread = TourChatThread.objects.create(
+            homebuyer=buyer,
+            property_ref=self.property,
+            property_title=self.property.title,
+        )
+        chat_resp = self.client.get(reverse('admin:chat_detail', args=[thread.pk]))
+        self.assertContains(chat_resp, 'https://wa.me/2348012345678')
+
+    def test_blog_detail_uses_shared_hero_and_continue_reading_cards(self):
+        main_post = BlogPost.objects.create(
+            title='Main Story',
+            excerpt='Main excerpt.',
+            content='Main content.',
+            published=True,
+        )
+        BlogPost.objects.create(
+            title='Related Story',
+            excerpt='Related excerpt.',
+            content='Related content.',
+            published=True,
+        )
+        resp = self.client.get(reverse('blog-detail', args=[main_post.slug]))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'info-header-banner blog-header-banner')
+        self.assertContains(resp, 'continue-card')
+        self.assertContains(resp, 'Related Story')

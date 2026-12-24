@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+{% block content %}
+  <div class="page-intro"><div><p class="eyebrow">{% if is_team %}TEAM DIRECTORY{% else %}BUYER DIRECTORY{% endif %}</p><h2>Make every detail count.</h2><p class="welcome-copy">Update the account profile and access status.</p></div></div>
+  <form method="post" class="editor-form">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    <section class="panel form-panel"><div class="form-section-heading"><span class="section-number">01</span><div><h3>Account information</h3><p>Use a unique username and email address for this account.</p></div></div>
+      <div class="form-grid">
+        {% for field in form %}
+          <div class="field-wrap {% if field.name == 'email' %}field-wide{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {% if field.field.widget.input_type == 'password' %}
+              <div class="pwd-control">
+                {{ field }}
+                <button class="pwd-toggle" type="button"
+                        aria-label="Show password"
+                        aria-pressed="false"
+                        data-pwd-toggle="{{ field.id_for_label }}">
+                  <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m3 3 18 18M10.6 6.3A9.9 9.9 0 0 1 12 6c6.5 0 10 6 10 6a18.4 18.4 0 0 1-3.3 4M6.5 6.5C3.6 8.3 2 12 2 12s3.5 7 10 7a9.9 9.9 0 0 0 5.2-1.5"/>
+                  </svg>
+                </button>
+              </div>
+            {% else %}
+              {{ field }}
+            {% endif %}
+            {% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+    <aside class="notice-card"><span>i</span><p>{% if is_team %}Team accounts can access the staff workspace. Only a super administrator can manage team accounts and access groups.{% else %}Homebuyer accounts can sign in to their personal Norvel account. This form does not grant staff access.{% endif %}</p></aside>
+    <div class="form-actions"><a class="button button-quiet" href="{% if is_team %}{% url 'admin:team_list' %}{% else %}{% url 'admin:homebuyer_list' %}{% endif %}">Cancel</a><button class="button button-primary" type="submit">{{ submit_label }}</button></div>
+  </form>
+{% endblock %}

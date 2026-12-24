@@ -1,0 +1,843 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ thread.property_title }} — Private Tour Concierge | Norvel Estates</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg: #13100e;
+        --bg-soft: #1d1815;
+        --surface: #ffffff;
+        --surface-warm: #faf6f2;
+        --surface-soft: #fff1e6;
+        --text: #1b1613;
+        --text-light: #f9f5f0;
+        --muted: #6b5e57;
+        --muted-light: #bfb3aa;
+        --line: rgb(88 62 46 / 12%);
+        --accent: #ef6c2f;
+        --accent-deep: #c94514;
+        --green: #189673;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 12% 8%, rgb(239 108 47 / 22%), transparent 34%),
+          radial-gradient(circle at 88% 90%, rgb(255 170 110 / 12%), transparent 40%),
+          var(--bg);
+        color: var(--text);
+        font: 16px/1.55 "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      a { color: inherit; text-decoration: none; }
+      .shell { max-width: 1260px; margin: 0 auto; padding: 22px 24px 38px; }
+
+      /* Topbar */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--text-light);
+        font: 800 20px "Manrope", sans-serif;
+        letter-spacing: -.4px;
+      }
+      .brand-mark {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        border-radius: 11px;
+        background: linear-gradient(145deg, #ff9a59, var(--accent));
+        color: #fff;
+        box-shadow: 0 8px 20px rgb(239 108 47 / 35%);
+      }
+      .brand-mark svg { width: 21px; }
+      .brand em { font-style: normal; color: var(--muted-light); font-weight: 500; margin-left: 4px; }
+      .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .nav-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 0 18px;
+        border: 1px solid rgb(255 255 255 / 16%);
+        border-radius: 99px;
+        background: rgb(255 255 255 / 7%);
+        color: var(--text-light);
+        font-size: 14px;
+        font-weight: 600;
+        backdrop-filter: blur(12px);
+        transition: background .16s ease, border-color .16s ease, transform .16s ease;
+      }
+      .nav-pill:hover {
+        background: rgb(255 255 255 / 14%);
+        border-color: rgb(239 108 47 / 65%);
+        transform: translateY(-1px);
+      }
+
+      /* Main Split Layout */
+      .layout {
+        display: grid;
+        grid-template-columns: 370px minmax(0, 1fr);
+        gap: 22px;
+        align-items: stretch;
+      }
+
+      /* Property Showcase Card */
+      .property-card {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid rgb(255 255 255 / 12%);
+        border-radius: 24px;
+        background: linear-gradient(180deg, #211b18 0%, #171310 100%);
+        color: var(--text-light);
+        box-shadow: 0 24px 60px rgb(0 0 0 / 42%);
+      }
+      .property-media {
+        position: relative;
+        height: 235px;
+        background: #2b221d;
+        overflow: hidden;
+      }
+      .property-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .property-media::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgb(0 0 0 / 8%) 0%, rgb(19 15 13 / 78%) 100%);
+      }
+      .media-badges {
+        position: absolute;
+        z-index: 2;
+        top: 16px;
+        left: 16px;
+        right: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .glass-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 99px;
+        background: rgb(19 16 14 / 68%);
+        border: 1px solid rgb(255 255 255 / 18%);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+        backdrop-filter: blur(10px);
+      }
+      .status-pill {
+        padding: 6px 12px;
+        border-radius: 99px;
+        background: rgb(24 150 115 / 92%);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .media-price {
+        position: absolute;
+        z-index: 2;
+        left: 18px;
+        bottom: 14px;
+        font: 800 24px/1.1 "Manrope", sans-serif;
+        color: #fff;
+        letter-spacing: -.4px;
+      }
+      .property-body { padding: 22px; display: flex; flex-direction: column; flex: 1; }
+      .eyebrow {
+        margin: 0 0 6px;
+        color: #ff9a62;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+      }
+      .property-body h1 {
+        margin: 0 0 6px;
+        font: 600 26px/1.2 "Playfair Display", Georgia, serif;
+        color: #fff;
+      }
+      .property-location {
+        margin: 0 0 18px;
+        color: var(--muted-light);
+        font-size: 15px;
+      }
+      .specs-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .spec-box {
+        padding: 11px 10px;
+        border-radius: 12px;
+        background: rgb(255 255 255 / 5%);
+        border: 1px solid rgb(255 255 255 / 8%);
+        text-align: center;
+      }
+      .spec-box strong { display: block; font: 700 16px "Manrope", sans-serif; color: #fff; }
+      .spec-box span { font-size: 12px; color: var(--muted-light); }
+      .other-chats {
+        margin-top: auto;
+        padding-top: 16px;
+        border-top: 1px solid rgb(255 255 255 / 10%);
+      }
+      .other-chats h2 {
+        margin: 0 0 10px;
+        font: 700 12px "Manrope", sans-serif;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--muted-light);
+      }
+      .other-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #ebe2da;
+        transition: background .15s ease;
+      }
+      .other-link:hover { background: rgb(255 255 255 / 9%); color: #ff9a62; }
+
+      /* Concierge Chat Panel */
+      .chat-panel {
+        display: flex;
+        flex-direction: column;
+        height: 690px;
+        max-height: 82vh;
+        overflow: hidden;
+        border-radius: 24px;
+        background: var(--surface);
+        box-shadow: 0 28px 70px rgb(0 0 0 / 38%);
+      }
+      .chat-header {
+        padding: 20px 26px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        background: linear-gradient(90deg, #fffdfb 0%, #fff7f1 100%);
+      }
+      .advisor-info { display: flex; align-items: center; gap: 14px; min-width: 0; }
+      .advisor-avatar {
+        position: relative;
+        display: grid;
+        width: 46px;
+        height: 46px;
+        flex: none;
+        place-items: center;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #27201c, #49382e);
+        color: #fff;
+        font: 800 18px "Manrope", sans-serif;
+      }
+      .advisor-avatar i {
+        position: absolute;
+        right: -2px;
+        bottom: -2px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #20b486;
+        border: 2px solid #fff;
+      }
+      .chat-header h2 { margin: 0; font: 800 19px/1.2 "Manrope", sans-serif; }
+      .chat-header p { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+      .live-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 13px;
+        border-radius: 99px;
+        background: #e5f6ef;
+        color: #136e53;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .live-tag i { width: 8px; height: 8px; border-radius: 50%; background: #189673; }
+
+      .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px 26px;
+        background: var(--surface-warm);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .msg {
+        max-width: 76%;
+        padding: 14px 18px;
+        border-radius: 18px;
+        font-size: 15px;
+        line-height: 1.55;
+        box-shadow: 0 3px 12px rgb(60 35 20 / 5%);
+      }
+      .msg-buyer {
+        align-self: flex-end;
+        background: linear-gradient(135deg, #ff8a4c, var(--accent));
+        color: #fff;
+        border-bottom-right-radius: 5px;
+      }
+      .msg-admin {
+        align-self: flex-start;
+        background: #ffffff;
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-bottom-left-radius: 5px;
+      }
+      .msg-attachment { margin-top: 8px; }
+      .msg-attachment:first-child { margin-top: 0; }
+      .msg-attachment img {
+        display: block;
+        max-width: 290px;
+        max-height: 240px;
+        border-radius: 12px;
+        object-fit: cover;
+      }
+      .msg-attachment video {
+        display: block;
+        max-width: 310px;
+        max-height: 240px;
+        border-radius: 12px;
+        background: #000;
+      }
+      .msg-attachment audio { width: 260px; max-width: 100%; }
+      .msg-doc {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 13px;
+        border-radius: 10px;
+        background: rgb(255 255 255 / 22%);
+        border: 1px solid rgb(255 255 255 / 35%);
+        font-size: 14px;
+        font-weight: 600;
+        word-break: break-word;
+      }
+      .msg-admin .msg-doc {
+        background: var(--surface-warm);
+        border-color: var(--line);
+        color: var(--accent-deep);
+      }
+      .msg-meta {
+        display: flex;
+        gap: 8px;
+        margin-top: 7px;
+        font-size: 12px;
+        opacity: .8;
+      }
+      .chat-empty {
+        margin: auto;
+        max-width: 420px;
+        padding: 28px;
+        border-radius: 20px;
+        background: #ffffff;
+        border: 1px solid var(--line);
+        text-align: center;
+        color: var(--muted);
+        box-shadow: 0 10px 30px rgb(88 50 26 / 5%);
+      }
+      .chat-empty .empty-badge {
+        display: inline-grid;
+        width: 48px;
+        height: 48px;
+        place-items: center;
+        margin-bottom: 12px;
+        border-radius: 14px;
+        background: var(--surface-soft);
+        color: var(--accent-deep);
+        font-size: 22px;
+      }
+      .chat-empty strong { display: block; color: var(--text); font: 800 18px "Manrope", sans-serif; margin-bottom: 6px; }
+      .quick-prompts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 20px 0;
+        background: #ffffff;
+        border-top: 1px solid var(--line);
+      }
+      .prompt-chip {
+        padding: 7px 13px;
+        border: 1px solid rgb(239 108 47 / 24%);
+        border-radius: 99px;
+        background: var(--surface-soft);
+        color: var(--accent-deep);
+        font: 600 13px "DM Sans", sans-serif;
+        cursor: pointer;
+        transition: background .15s ease, transform .15s ease;
+      }
+      .prompt-chip:hover { background: #ffe1cc; transform: translateY(-1px); }
+
+      .chat-composer {
+        background: #ffffff;
+        padding: 12px 20px 18px;
+      }
+      .chat-status-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        background: var(--surface-soft);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .chat-status-bar[hidden] { display: none; }
+      .chat-status-bar button {
+        border: 0;
+        background: transparent;
+        color: var(--accent-deep);
+        font-size: 18px;
+        cursor: pointer;
+        line-height: 1;
+      }
+      .chat-error { margin: 0 0 10px; color: #b53a2e; font-size: 14px; font-weight: 600; }
+      .chat-error[hidden] { display: none; }
+      .chat-form { display: flex; align-items: center; gap: 10px; }
+      .attach-btn {
+        display: grid;
+        width: 48px;
+        height: 48px;
+        flex: none;
+        place-items: center;
+        border: 1px solid rgb(88 62 46 / 20%);
+        border-radius: 14px;
+        background: var(--surface-warm);
+        color: var(--text);
+        font-size: 20px;
+        cursor: pointer;
+      }
+      .attach-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+      .chat-form input[type="text"] {
+        flex: 1;
+        min-width: 0;
+        min-height: 48px;
+        padding: 0 18px;
+        border: 1px solid rgb(88 62 46 / 20%);
+        border-radius: 14px;
+        background: var(--surface-warm);
+        font: 15px "DM Sans", sans-serif;
+        outline: 0;
+      }
+      .chat-form input[type="text"]:focus {
+        border-color: var(--accent);
+        background: #fff;
+        box-shadow: 0 0 0 3px rgb(239 108 47 / 14%);
+      }
+      .send-btn {
+        min-height: 48px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 14px;
+        background: linear-gradient(120deg, #ff8a4c, var(--accent));
+        color: #fff;
+        font: 700 15px "Manrope", sans-serif;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgb(239 108 47 / 28%);
+      }
+      .send-btn:hover { background: linear-gradient(120deg, #f97836, var(--accent-deep)); }
+      .send-btn:disabled { opacity: .6; cursor: wait; }
+
+      @media (max-width: 960px) {
+        .layout { grid-template-columns: 1fr; }
+        .property-media { height: 210px; }
+        .chat-panel { height: 600px; max-height: none; }
+      }
+      @media (max-width: 680px) {
+        .shell { padding: 14px 14px 26px; }
+        .topbar {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 12px;
+          margin-bottom: 16px;
+        }
+        .nav-actions {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+        }
+        .nav-pill {
+          justify-content: center;
+          min-height: 38px;
+          padding: 0 12px;
+          font-size: 13px;
+          white-space: nowrap;
+        }
+        .property-card, .chat-panel { border-radius: 20px; }
+        .property-media { height: 185px; }
+        .property-body { padding: 18px; }
+        .property-body h1 { font-size: 22px; }
+        .chat-panel { height: auto; min-height: 520px; max-height: none; }
+        .chat-header {
+          padding: 16px;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+        }
+        .advisor-avatar { width: 40px; height: 40px; border-radius: 12px; font-size: 16px; }
+        .chat-header h2 { font-size: 17px; }
+        .chat-header p { font-size: 13px; }
+        .live-tag { padding: 5px 11px; font-size: 12px; }
+        .chat-messages {
+          padding: 16px;
+          min-height: 240px;
+          max-height: 420px;
+        }
+        .chat-empty { padding: 20px 16px; }
+        .msg { max-width: 88%; padding: 12px 14px; font-size: 14px; }
+        .quick-prompts {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          padding: 10px 14px 2px;
+          scrollbar-width: none;
+        }
+        .quick-prompts::-webkit-scrollbar { display: none; }
+        .prompt-chip { white-space: nowrap; flex: none; font-size: 12px; padding: 6px 12px; }
+        .chat-composer { padding: 10px 14px 14px; }
+        .attach-btn { width: 44px; height: 44px; border-radius: 12px; }
+        .chat-form input[type="text"] { min-height: 44px; padding: 0 13px; font-size: 14px; border-radius: 12px; }
+        .send-btn { min-height: 44px; padding: 0 16px; font-size: 14px; border-radius: 12px; white-space: nowrap; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><path d="M4 14.5 16 5l12 9.5V27H4V14.5Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 27v-8h8v8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>Norvel<em>Estates</em></span>
+        </a>
+        <div class="nav-actions">
+          <a class="nav-pill" href="{% url 'homebuyer:dashboard' %}">← Dashboard</a>
+          <a class="nav-pill" href="/properties.html">Properties</a>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="property-card">
+          <div class="property-media">
+            {% if thread.property_ref and thread.property_ref.image %}
+              <img src="{{ thread.property_ref.image.url }}" alt="{{ thread.property_title }}">
+            {% else %}
+              <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80" alt="{{ thread.property_title }}">
+            {% endif %}
+            <div class="media-badges">
+              <span class="glass-badge">
+                {% if thread.property_ref %}{{ thread.property_ref.get_listing_type_display }}{% else %}Private Tour{% endif %}
+              </span>
+              <span class="status-pill" id="thread-status">{{ thread.get_status_display }}</span>
+            </div>
+            {% if thread.property_price %}
+              <div class="media-price">{{ thread.property_price }}</div>
+            {% elif thread.property_ref %}
+              <div class="media-price">₦{{ thread.property_ref.price|floatformat:0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="property-body">
+            <p class="eyebrow">Selected Residence</p>
+            <h1>{{ thread.property_title }}</h1>
+            {% if thread.property_location %}
+              <p class="property-location" style="display:flex;align-items:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#ff9a62;flex:none;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>{{ thread.property_location }}</p>
+            {% elif thread.property_ref %}
+              <p class="property-location" style="display:flex;align-items:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#ff9a62;flex:none;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>{{ thread.property_ref.location }}</p>
+            {% endif %}
+
+            {% if thread.property_ref %}
+              <div class="specs-grid">
+                <div class="spec-box"><strong>{{ thread.property_ref.bedrooms }}</strong><span>Beds</span></div>
+                <div class="spec-box"><strong>{{ thread.property_ref.bathrooms }}</strong><span>Baths</span></div>
+                <div class="spec-box"><strong>{{ thread.property_ref.area_sqm|floatformat:0 }}</strong><span>Sqm</span></div>
+              </div>
+            {% endif %}
+
+            {% if other_threads %}
+              <div class="other-chats">
+                <h2>Your Other Tour Chats</h2>
+                {% for item in other_threads %}
+                  <a class="other-link" href="{% url 'homebuyer:tour_chat' %}?thread={{ item.pk }}">
+                    <span>{{ item.property_title }}</span>
+                    <span>→</span>
+                  </a>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        </aside>
+
+        <section class="chat-panel" aria-label="Tour chat with admin">
+          <div class="chat-header">
+            <div class="advisor-info">
+              <div class="advisor-avatar">N<i></i></div>
+              <div>
+                <h2>Norvel Private Concierge</h2>
+                <p>Chat directly with our admin team · Share photos, videos, or documents</p>
+              </div>
+            </div>
+            <span class="live-tag"><i></i> Agents Online</span>
+          </div>
+
+          <div class="chat-messages" id="chat-messages">
+            {% for msg in chat_messages %}
+              <div class="msg {% if msg.is_admin_reply %}msg-admin{% else %}msg-buyer{% endif %}" data-msg-id="{{ msg.pk }}">
+                {% if msg.body %}<div>{{ msg.body|linebreaksbr }}</div>{% endif %}
+                {% if msg.attachment %}
+                  <div class="msg-attachment">
+                    {% if msg.attachment_kind == 'image' %}
+                      <a href="{{ msg.attachment.url }}" target="_blank" rel="noopener"><img src="{{ msg.attachment.url }}" alt="{{ msg.attachment_name }}"></a>
+                    {% elif msg.attachment_kind == 'video' %}
+                      <video controls preload="metadata" src="{{ msg.attachment.url }}"></video>
+                    {% elif msg.attachment_kind == 'audio' %}
+                      <audio controls preload="metadata" src="{{ msg.attachment.url }}"></audio>
+                    {% else %}
+                      <a class="msg-doc" href="{{ msg.attachment.url }}" target="_blank" rel="noopener" download><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> {{ msg.attachment_name|default:"Download attachment" }}</a>
+                    {% endif %}
+                  </div>
+                {% endif %}
+                <div class="msg-meta">
+                  <span>{% if msg.is_admin_reply %}Norvel Advisor{% else %}You{% endif %}</span>
+                  <span>·</span>
+                  <span>{{ msg.created_at|date:"d M, g:i A" }}</span>
+                </div>
+              </div>
+            {% empty %}
+              <div class="chat-empty" id="chat-empty">
+                <div class="empty-badge"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+                <strong>Book your private viewing</strong>
+                <p>Ask about available viewing slots, request a live 4K video walkthrough, or attach any documents for {{ thread.property_title }}.</p>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="quick-prompts" aria-label="Quick tour questions">
+            <button type="button" class="prompt-chip" data-prompt="Hello! I would like to book an in-person tour for {{ thread.property_title }}." style="display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Book in-person tour</button>
+            <button type="button" class="prompt-chip" data-prompt="Can we schedule a live video walkthrough for {{ thread.property_title }}?" style="display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Request video tour</button>
+            <button type="button" class="prompt-chip" data-prompt="What are the payment terms and next steps for {{ thread.property_title }}?" style="display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Ask payment terms</button>
+          </div>
+
+          <div class="chat-composer">
+            <p class="chat-error" id="chat-error" hidden></p>
+            <div class="chat-status-bar" id="file-preview" hidden>
+              <span id="file-preview-name" style="display:inline-flex;align-items:center;gap:8px;"></span>
+              <button type="button" id="file-clear" aria-label="Remove attachment">×</button>
+            </div>
+            <form class="chat-form" id="chat-form" method="post" enctype="multipart/form-data" action="{% url 'homebuyer:tour_chat' %}?thread={{ thread.pk }}">
+              {% csrf_token %}
+              <input id="chat-file" type="file" name="attachment" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.ppt,.pptx,.zip" hidden>
+              <button class="attach-btn" type="button" id="attach-btn" title="Attach image, video, or document" aria-label="Attach image, video, or document"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+              <input id="chat-input" type="text" name="body" placeholder="Write a message or attach a file..." autocomplete="off">
+              <button class="send-btn" id="send-btn" type="submit">Send →</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const container = document.getElementById('chat-messages');
+        const form = document.getElementById('chat-form');
+        const input = document.getElementById('chat-input');
+        const fileInput = document.getElementById('chat-file');
+        const attachBtn = document.getElementById('attach-btn');
+        const filePreview = document.getElementById('file-preview');
+        const filePreviewName = document.getElementById('file-preview-name');
+        const fileClear = document.getElementById('file-clear');
+        const errorBox = document.getElementById('chat-error');
+        const sendBtn = document.getElementById('send-btn');
+        const statusBadge = document.getElementById('thread-status');
+        const pollUrl = "{% url 'homebuyer:tour_chat_messages' thread.pk %}";
+        const csrfToken = form.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        let lastSignature = [...container.querySelectorAll('[data-msg-id]')].map(el => el.dataset.msgId).join(',');
+
+        const scrollToBottom = () => { container.scrollTop = container.scrollHeight; };
+        scrollToBottom();
+
+        document.querySelectorAll('.prompt-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            input.value = chip.dataset.prompt;
+            input.focus();
+          });
+        });
+
+        attachBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', () => {
+          errorBox.hidden = true;
+          if (fileInput.files.length) {
+            filePreviewName.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`;
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = fileInput.files[0].name;
+            filePreviewName.appendChild(nameSpan);
+            filePreview.hidden = false;
+          } else {
+            filePreview.hidden = true;
+          }
+        });
+        fileClear.addEventListener('click', () => {
+          fileInput.value = '';
+          filePreview.hidden = true;
+        });
+
+        const buildAttachmentNode = (m) => {
+          if (!m.attachment_url) return null;
+          const wrap = document.createElement('div');
+          wrap.className = 'msg-attachment';
+          if (m.attachment_kind === 'image') {
+            const link = document.createElement('a');
+            link.href = m.attachment_url;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            const img = document.createElement('img');
+            img.src = m.attachment_url;
+            img.alt = m.attachment_name || 'Image attachment';
+            link.appendChild(img);
+            wrap.appendChild(link);
+          } else if (m.attachment_kind === 'video') {
+            const video = document.createElement('video');
+            video.controls = true;
+            video.preload = 'metadata';
+            video.src = m.attachment_url;
+            wrap.appendChild(video);
+          } else if (m.attachment_kind === 'audio') {
+            const audio = document.createElement('audio');
+            audio.controls = true;
+            audio.preload = 'metadata';
+            audio.src = m.attachment_url;
+            wrap.appendChild(audio);
+          } else {
+            const doc = document.createElement('a');
+            doc.className = 'msg-doc';
+            doc.href = m.attachment_url;
+            doc.target = '_blank';
+            doc.rel = 'noopener';
+            doc.setAttribute('download', '');
+            doc.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+            const docName = document.createElement('span');
+            docName.textContent = m.attachment_name || 'Download attachment';
+            doc.appendChild(docName);
+            wrap.appendChild(doc);
+          }
+          return wrap;
+        };
+
+        const renderMessages = (messages) => {
+          const sig = messages.map(m => m.id).join(',');
+          if (sig === lastSignature) return;
+          lastSignature = sig;
+          if (!messages.length) return;
+          const empty = document.getElementById('chat-empty');
+          if (empty) empty.remove();
+          container.innerHTML = '';
+          messages.forEach((m) => {
+            const bubble = document.createElement('div');
+            bubble.className = `msg ${m.is_admin_reply ? 'msg-admin' : 'msg-buyer'}`;
+            bubble.dataset.msgId = m.id;
+            if (m.body) {
+              const body = document.createElement('div');
+              body.textContent = m.body;
+              bubble.appendChild(body);
+            }
+            const attachmentNode = buildAttachmentNode(m);
+            if (attachmentNode) bubble.appendChild(attachmentNode);
+            const meta = document.createElement('div');
+            meta.className = 'msg-meta';
+            meta.textContent = `${m.is_admin_reply ? 'Norvel Advisor' : 'You'} · ${m.timestamp}`;
+            bubble.appendChild(meta);
+            container.appendChild(bubble);
+          });
+          scrollToBottom();
+        };
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          errorBox.hidden = true;
+          const text = input.value.trim();
+          const hasFile = fileInput.files.length > 0;
+          if (!text && !hasFile) return;
+
+          const formData = new FormData();
+          formData.append('body', text);
+          if (hasFile) formData.append('attachment', fileInput.files[0]);
+
+          sendBtn.disabled = true;
+          try {
+            const res = await fetch(form.action, {
+              method: 'POST',
+              headers: {
+                'X-CSRFToken': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+              },
+              body: formData,
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+              errorBox.textContent = data.error || 'Could not send message.';
+              errorBox.hidden = false;
+              return;
+            }
+            input.value = '';
+            fileInput.value = '';
+            filePreview.hidden = true;
+            const pollRes = await fetch(pollUrl);
+            if (pollRes.ok) {
+              const pollData = await pollRes.json();
+              renderMessages(pollData.messages);
+            }
+          } catch (_) {
+            errorBox.textContent = 'Network error. Please try again.';
+            errorBox.hidden = false;
+          } finally {
+            sendBtn.disabled = false;
+          }
+        });
+
+        setInterval(async () => {
+          try {
+            const res = await fetch(pollUrl);
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data.status && statusBadge) statusBadge.textContent = data.status;
+            renderMessages(data.messages);
+          } catch (_) {}
+        }, 4000);
+      })();
+    </script>
+  </body>
+</html>
