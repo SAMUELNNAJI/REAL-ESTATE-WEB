@@ -1,2 +1,1 @@
-web: gunicorn norvel_backend.wsgi --workers 2 --threads 4 --worker-class gthread --log-file -
-release: python manage.py migrate --no-input
+web: python manage.py migrate --no-input && python manage.py collectstatic --no-input && python manage.py ensure_superuser && gunicorn norvel_backend.wsgi --workers 2 --threads 4 --worker-class gthread --log-file -

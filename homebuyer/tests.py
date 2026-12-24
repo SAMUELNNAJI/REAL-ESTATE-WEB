@@ -1,11 +1,71 @@
 import tempfile
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core.management import call_command, CommandError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import BlogComment, BlogPost, Property, TourChatMessage, TourChatThread
+
+
+class EnsureSuperuserCommandTests(TestCase):
+    @patch.dict(
+        'os.environ',
+        {
+            'DJANGO_SUPERUSER_EMAIL': 'admin@example.com',
+            'DJANGO_SUPERUSER_PASSWORD': 'Secure-Admin-Password-42!',
+            'DJANGO_SUPERUSER_USERNAME': '',
+        },
+    )
+    def test_creates_superuser_from_environment(self):
+        call_command('ensure_superuser')
+
+        admin = get_user_model().objects.get(email='admin@example.com')
+        self.assertTrue(admin.is_superuser)
+        self.assertTrue(admin.is_staff)
+        self.assertEqual(admin.username, 'admin@example.com')
+        self.assertTrue(admin.check_password('Secure-Admin-Password-42!'))
+
+    @patch.dict(
+        'os.environ',
+        {
+            'DJANGO_SUPERUSER_EMAIL': 'admin@example.com',
+            'DJANGO_SUPERUSER_PASSWORD': 'Secure-Admin-Password-42!',
+            'DJANGO_SUPERUSER_USERNAME': 'norvel-admin',
+        },
+    )
+    def test_refuses_to_promote_when_email_and_username_match_different_users(self):
+        user_model = get_user_model()
+        user_model.objects.create_user(
+            username='email-owner',
+            email='admin@example.com',
+            password='Existing-Password-42!',
+        )
+        user_model.objects.create_user(
+            username='norvel-admin',
+            email='other@example.com',
+            password='Existing-Password-43!',
+        )
+
+        with self.assertRaises(CommandError):
+            call_command('ensure_superuser')
+
+        self.assertFalse(user_model.objects.get(username='email-owner').is_superuser)
+        self.assertFalse(user_model.objects.get(username='norvel-admin').is_superuser)
+
+    @patch.dict(
+        'os.environ',
+        {
+            'DJANGO_SUPERUSER_EMAIL': 'admin@example.com',
+            'DJANGO_SUPERUSER_PASSWORD': '',
+            'DJANGO_SUPERUSER_USERNAME': '',
+        },
+    )
+    def test_requires_password_when_email_is_configured(self):
+        with self.assertRaises(CommandError):
+            call_command('ensure_superuser')
 
 
 class TourChatAndNavTests(TestCase):

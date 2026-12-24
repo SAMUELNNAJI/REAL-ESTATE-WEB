@@ -68,19 +68,30 @@ python manage.py runserver
 | `DJANGO_ALLOWED_HOSTS` | Comma-separated domain list, e.g. `norvelestates.com,www.norvelestates.com` |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | Comma-separated HTTPS origins, e.g. `https://norvelestates.com` |
 | `DATABASE_URL` | PostgreSQL connection string, e.g. `postgres://user:pass@host:5432/dbname` |
+| `DJANGO_SUPERUSER_EMAIL` | Email address for the initial admin account |
+| `DJANGO_SUPERUSER_PASSWORD` | Strong password for the initial admin account |
+| `DJANGO_SUPERUSER_USERNAME` | Optional; defaults to the admin email |
 
 See `.env.example` for the full list including optional email and CORS settings.
 
-### Deploy steps (Heroku / Railway / Render)
+### Deploy to Render
+
+1. Create a PostgreSQL database and set `DATABASE_URL` on your web service to its internal connection URL. SQLite data on a free web service is not persistent.
+2. In **Render → your web service → Environment**, set `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD`. Optionally set `DJANGO_SUPERUSER_USERNAME`. Use a strong, unique password and do not commit it to the repository.
+3. Deploy the service. Its start command runs migrations, collects static files, and creates or updates the superuser before starting Gunicorn.
+4. Sign in at `https://<your-render-service>.onrender.com/auth/signin/` with the configured username (or email) and password. The admin dashboard is at `/admin/`.
+
+The configured password is applied each time the service starts. If you change the admin password in Django, update `DJANGO_SUPERUSER_PASSWORD` in Render too, or a restart will restore the environment value.
+
+### Deploy to other platforms
 
 ```bash
 # 1. Set all required env vars in your platform dashboard
 
-# 2. Push to your platform — the Procfile handles the rest:
-#    release: python manage.py migrate --no-input
-#    web:     gunicorn norvel_backend.wsgi ...
+# 2. Set the platform start command to run migrations, collectstatic,
+#    ensure_superuser, and then start Gunicorn (as in the Procfile).
 
-# 3. Collect static files (runs automatically on first deploy via Procfile release command,
+# 3. Collect static files (runs as part of the configured start command,
 #    or run manually):
 python manage.py collectstatic --no-input
 ```
