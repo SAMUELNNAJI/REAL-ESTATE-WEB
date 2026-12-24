@@ -78,7 +78,13 @@ See `.env.example` for the full list including optional email and CORS settings.
 
 1. Create a PostgreSQL database and set `DATABASE_URL` on your web service to its internal connection URL. SQLite data on a free web service is not persistent.
 2. In **Render → your web service → Environment**, set `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD`. Optionally set `DJANGO_SUPERUSER_USERNAME`. Use a strong, unique password and do not commit it to the repository.
-3. Deploy the service. Its start command runs migrations, collects static files, and creates or updates the superuser before starting Gunicorn.
+3. In **Settings → Build & Deploy**, make sure the Start Command is the Procfile web command:
+
+   ```sh
+   python manage.py migrate --no-input && python manage.py collectstatic --no-input && python manage.py ensure_superuser && gunicorn norvel_backend.wsgi --workers 2 --threads 4 --worker-class gthread --log-file -
+   ```
+
+   Deploy the service. This runs migrations, collects static files, and creates or updates the superuser before starting Gunicorn.
 4. Sign in at `https://<your-render-service>.onrender.com/auth/signin/` with the configured username (or email) and password. The admin dashboard is at `/admin/`.
 
 The configured password is applied each time the service starts. If you change the admin password in Django, update `DJANGO_SUPERUSER_PASSWORD` in Render too, or a restart will restore the environment value.

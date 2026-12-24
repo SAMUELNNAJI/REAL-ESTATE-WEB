@@ -2,7 +2,7 @@
 Management command: python manage.py ensure_superuser
 
 Creates (or updates) the superuser account from environment variables.
-Runs automatically on every Render deploy via the Procfile release step.
+Run before Gunicorn starts via the Procfile web command.
 
 Required env vars:
     DJANGO_SUPERUSER_EMAIL     — the admin's email address
