@@ -1,0 +1,14 @@
+<script>
+  (() => {
+    const startedAt = performance.now();
+    const minimumVisibleTime = 1800;
+    const hideFallback = () => {
+      const remainingTime = Math.max(0, minimumVisibleTime - (performance.now() - startedAt));
+      window.setTimeout(() => document.documentElement.classList.remove('page-loader-pending'), remainingTime);
+    };
+
+    document.documentElement.classList.add('page-loader-pending');
+    window.addEventListener('load', hideFallback, { once: true });
+    window.setTimeout(() => document.documentElement.classList.remove('page-loader-pending'), 10000);
+  })();
+</script>

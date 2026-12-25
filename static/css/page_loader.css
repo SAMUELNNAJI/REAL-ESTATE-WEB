@@ -35,7 +35,8 @@
   background: radial-gradient(ellipse, transparent 25%, rgb(4 3 8 / 60%) 100%);
 }
 
-.spers-page-loader.is-visible {
+.spers-page-loader.is-visible,
+html.page-loader-pending .spers-page-loader {
   opacity: 1;
   visibility: visible;
 }
@@ -262,6 +263,12 @@
   .loader-emblem { width: 164px; }
   .loader-wordmark { width: 132px; }
   .loader-message { font-size: 12px; }
+}
+
+@media (max-height: 520px) {
+  .loader-content { gap: 8px; padding: 12px; transform: scale(.78); }
+  .loader-scene { height: 220px; }
+  .loader-wordmark { width: 132px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

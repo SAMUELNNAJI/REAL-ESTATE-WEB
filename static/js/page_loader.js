@@ -2,12 +2,14 @@
   const loader = document.querySelector('[data-page-loader]');
   if (!loader) return;
 
-  const minimumVisibleTime = 650;
+  const root = document.documentElement;
+  const minimumVisibleTime = 1800;
   let shownAt = performance.now();
   let hideTimer;
 
   const showLoader = () => {
     window.clearTimeout(hideTimer);
+    root.classList.add('page-loader-pending');
     shownAt = performance.now();
     loader.classList.add('is-visible');
     loader.setAttribute('aria-hidden', 'false');
@@ -18,6 +20,7 @@
     window.clearTimeout(hideTimer);
     hideTimer = window.setTimeout(() => {
       loader.classList.remove('is-visible');
+      root.classList.remove('page-loader-pending');
       loader.setAttribute('aria-hidden', 'true');
     }, remainingTime);
   };
