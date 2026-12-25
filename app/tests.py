@@ -50,18 +50,212 @@ class ExistingFrontendTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Find the home your')
+        self.assertContains(response, 'PORT HARCOURT')
+        self.assertContains(response, 'Old GRA · Woji · Rumuola')
+        self.assertNotContains(response, 'Miami')
+        self.assertContains(response, 'data-price-slider="min"')
+        self.assertContains(response, 'name="min_price"')
+        self.assertContains(response, 'class="viewing-video"')
+        self.assertContains(response, 'coverr-villa-with-a-swimming-pool-6618/720p.mp4')
+
+    def test_homepage_categories_count_available_types_and_link_to_filtered_listings(self):
+        Property.objects.create(
+            title='Available villa',
+            address='1 Garden Road',
+            location='Old GRA',
+            property_type=Property.PropertyType.HOUSE,
+            price=500000,
+        )
+        Property.objects.create(
+            title='Apartment under offer',
+            address='2 Garden Road',
+            location='Woji',
+            property_type=Property.PropertyType.APARTMENT,
+            status=Property.Status.UNDER_OFFER,
+            price=800000,
+        )
+        Property.objects.create(
+            title='Sold house',
+            address='3 Garden Road',
+            location='Woji',
+            property_type=Property.PropertyType.HOUSE,
+            status=Property.Status.SOLD,
+            price=900000,
+        )
+
+        response = self.client.get('/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            {category['value']: category['count'] for category in response.context['property_categories']},
+            {'house': 1, 'apartment': 1},
+        )
+        self.assertContains(response, 'properties.html?property_type=house')
+        self.assertContains(response, 'properties.html?property_type=apartment')
+        self.assertNotContains(response, 'properties.html?property_type=land')
+
+    def test_hero_listing_card_uses_a_real_available_property(self):
+        hero_home = Property.objects.create(
+            title='Garden View Residence',
+            address='1 Garden Road',
+            location='Old GRA, Port Harcourt',
+            property_type=Property.PropertyType.HOUSE,
+            price=320000000,
+            bedrooms=4,
+            area_sqm=580,
+            featured=True,
+        )
+        next_home = Property.objects.create(
+            title='Woji Modern Apartment',
+            address='2 Garden Road',
+            location='Woji, Port Harcourt',
+            property_type=Property.PropertyType.APARTMENT,
+            price=145000000,
+            bedrooms=3,
+            area_sqm=240,
+        )
+
+        response = self.client.get('/')
+
+        self.assertEqual(list(response.context['featured_properties']), [hero_home, next_home])
+        self.assertContains(response, 'Garden View Residence')
+        self.assertContains(response, '₦320,000,000')
+        self.assertContains(response, 'Woji Modern Apartment')
+        self.assertContains(response, 'data-hero-listing', count=2)
+        self.assertContains(response, 'is-active')
+        self.assertNotContains(response, 'The Bayshore House')
+
+    def test_homepage_destinations_count_available_homes_and_link_to_location_results(self):
+        old_gra_home = Property.objects.create(
+            title='Old GRA listing',
+            address='1 Garden Road',
+            location='Old GRA, Port Harcourt',
+            price=500000,
+        )
+        Property.objects.create(
+            title='Old GRA apartment',
+            address='2 Garden Road',
+            location='Old GRA, Port Harcourt',
+            property_type=Property.PropertyType.APARTMENT,
+            status=Property.Status.UNDER_OFFER,
+            price=800000,
+        )
+        Property.objects.create(
+            title='Sold Woji home',
+            address='3 Creek Road',
+            location='Woji, Port Harcourt',
+            status=Property.Status.SOLD,
+            price=900000,
+        )
+
+        homepage = self.client.get('/')
+
+        self.assertEqual(homepage.status_code, 200)
+        destinations = {
+            destination['location']: destination['home_count']
+            for destination in homepage.context['property_destinations']
+        }
+        self.assertEqual(destinations, {'Old GRA, Port Harcourt': 2})
+        self.assertContains(homepage, 'properties.html?location=')
+
+        response = self.client.get('/properties.html', {'location': old_gra_home.location})
+
+        self.assertEqual(
+            {property.title for property in response.context['properties']},
+            {'Old GRA listing', 'Old GRA apartment'},
+        )
+
+    def test_property_search_filters_by_listing_location_type_and_price(self):
+        matching_property = Property.objects.create(
+            title='Matching home',
+            address='1 Garden Road',
+            location='Old GRA',
+            property_type=Property.PropertyType.HOUSE,
+            listing_type=Property.ListingType.RENT,
+            price=500000,
+        )
+        Property.objects.create(
+            title='Below price range',
+            address='2 Garden Road',
+            location='Old GRA',
+            property_type=Property.PropertyType.HOUSE,
+            listing_type=Property.ListingType.RENT,
+            price=100000,
+        )
+        Property.objects.create(
+            title='For sale instead',
+            address='3 Garden Road',
+            location='Old GRA',
+            property_type=Property.PropertyType.HOUSE,
+            listing_type=Property.ListingType.SALE,
+            price=500000,
+        )
+
+        response = self.client.get('/properties.html', {
+            'listing_type': 'rent',
+            'location': 'Old GRA',
+            'property_type': 'house',
+            'min_price': '300000',
+            'max_price': '600000',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(list(response.context['properties']), [matching_property])
+        self.assertContains(response, '₦500,000')
+
+    def test_empty_search_suggests_other_homes_from_the_selected_area(self):
+        area_suggestion = Property.objects.create(
+            title='Old GRA alternative',
+            address='4 Garden Road',
+            location='Old GRA',
+            property_type=Property.PropertyType.HOUSE,
+            listing_type=Property.ListingType.RENT,
+            price=100000000,
+        )
+        Property.objects.create(
+            title='Different area home',
+            address='5 Creek Road',
+            location='Woji',
+            property_type=Property.PropertyType.HOUSE,
+            listing_type=Property.ListingType.SALE,
+            price=700000000,
+        )
+
+        response = self.client.get('/properties.html', {
+            'listing_type': 'sale',
+            'location': 'Old GRA',
+            'min_price': '500,000,000',
+            'max_price': '1,000,000,000',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(list(response.context['properties']), [])
+        self.assertEqual(list(response.context['suggested_properties']), [area_suggestion])
+        self.assertContains(response, 'Other homes')
+        self.assertContains(response, 'Old GRA alternative')
+        self.assertContains(response, '₦100,000,000')
+        self.assertNotContains(response, 'Different area home')
 
     def test_other_frontend_pages_render_from_templates_frontend(self):
         response = self.client.get('/about.html')
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'About Norvel')
+        self.assertContains(response, 'About Spers Properties')
 
     def test_existing_stylesheet_is_served_from_static(self):
         response = self.client.get('/style.css')
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response['Content-Type'], 'text/css')
+
+    def test_brand_logos_are_served_as_png(self):
+        for asset_url in ('/brand-mark.png', '/brand-logo.png'):
+            with self.subTest(asset_url=asset_url):
+                response = self.client.get(asset_url)
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response['Content-Type'], 'image/png')
+                self.assertTrue(b''.join(response.streaming_content))
 
     def test_existing_signin_url_displays_the_working_auth_form(self):
         response = self.client.get('/signin.html')

@@ -1,9 +1,12 @@
 import json
+import re
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from django.db.models import Count
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -25,6 +28,8 @@ FRONTEND_PAGES = {
     'terms',
 }
 FRONTEND_ASSETS = {
+    'brand-logo.png': BASE_DIR / 'static' / 'images' / 'spers-properties-logo.png',
+    'brand-mark.png': BASE_DIR / 'static' / 'images' / 'spers-properties-mark.png',
     'icons.svg': BASE_DIR / 'static' / 'images' / 'icons.svg',
     'script.js': BASE_DIR / 'static' / 'js' / 'script.js',
     'style.css': BASE_DIR / 'static' / 'css' / 'style.css',
@@ -43,9 +48,92 @@ def frontend_page(request, page_name):
         public_properties = Property.objects.filter(
             status__in=[Property.Status.AVAILABLE, Property.Status.UNDER_OFFER]
         ).order_by('-featured', '-created_at')
+        context['property_locations'] = (
+            public_properties.order_by('location')
+            .values_list('location', flat=True)
+            .distinct()
+        )
+        context['property_types'] = Property.PropertyType.choices
         if page_name == 'index':
             context['featured_properties'] = public_properties[:6]
+            category_titles = {
+                Property.PropertyType.HOUSE: ('Houses', 'Villas, duplexes and family homes'),
+                Property.PropertyType.APARTMENT: ('Apartments', 'Flats, apartments and penthouses'),
+                Property.PropertyType.LAND: ('Land', 'Plots for homes and development'),
+                Property.PropertyType.COMMERCIAL: ('Commercial', 'Offices, retail and business spaces'),
+            }
+            category_counts = {
+                item['property_type']: item['home_count']
+                for item in public_properties.order_by().values('property_type').annotate(
+                    home_count=Count('pk')
+                )
+            }
+            context['property_categories'] = [
+                {
+                    'value': property_type,
+                    'title': category_titles[property_type][0],
+                    'description': category_titles[property_type][1],
+                    'count': category_counts[property_type],
+                }
+                for property_type, _label in Property.PropertyType.choices
+                if category_counts.get(property_type)
+            ]
+            destination_counts = (
+                public_properties.order_by()
+                .values('location')
+                .annotate(home_count=Count('pk'))
+                .order_by('-home_count', 'location')
+            )
+            context['property_destinations'] = [
+                {
+                    'location': item['location'],
+                    'name': item['location'].split(',', 1)[0].strip(),
+                    'region': item['location'].split(',', 1)[1].strip()
+                    if ',' in item['location'] else '',
+                    'home_count': item['home_count'],
+                }
+                for item in destination_counts[:5]
+                if item['location'].strip()
+            ]
         else:
+            listing_type = request.GET.get('listing_type', '').strip()
+            location = request.GET.get('location', '').strip()
+            property_type = request.GET.get('property_type', '').strip()
+            search_parameters = ('listing_type', 'location', 'property_type', 'min_price', 'max_price')
+            context['has_property_search'] = any(
+                request.GET.get(parameter, '').strip() for parameter in search_parameters
+            )
+            if listing_type in Property.ListingType.values:
+                public_properties = public_properties.filter(listing_type=listing_type)
+            if location:
+                public_properties = public_properties.filter(location__iexact=location)
+            if property_type in Property.PropertyType.values:
+                public_properties = public_properties.filter(property_type=property_type)
+            for parameter, lookup in (
+                ('min_price', 'price__gte'),
+                ('max_price', 'price__lte'),
+            ):
+                raw_price = request.GET.get(parameter, '').strip()
+                if raw_price:
+                    if not raw_price.isdigit() and not re.fullmatch(r'\d{1,3}(?:,\d{3})+', raw_price):
+                        continue
+                    try:
+                        price = Decimal(raw_price.replace(',', ''))
+                    except InvalidOperation:
+                        continue
+                    if price.is_finite() and price >= 0:
+                        public_properties = public_properties.filter(**{lookup: price})
+            context['search_had_no_results'] = (
+                context['has_property_search'] and not public_properties.exists()
+            )
+            if context['search_had_no_results']:
+                suggestions = Property.objects.filter(
+                    status__in=[Property.Status.AVAILABLE, Property.Status.UNDER_OFFER]
+                ).order_by('-featured', '-created_at')
+                if location:
+                    suggestions = suggestions.filter(location__iexact=location)
+                context['suggested_properties'] = suggestions[:6]
+                context['suggestion_location'] = location
             context['properties'] = public_properties
     elif page_name == 'blogs':
         published_posts = BlogPost.objects.filter(published=True)
@@ -128,6 +216,7 @@ def frontend_asset(request, asset_name):
     content_type = {
         '.css': 'text/css',
         '.js': 'application/javascript',
+        '.png': 'image/png',
         '.svg': 'image/svg+xml',
     }[Path(asset_name).suffix]
     return FileResponse(asset_path.open('rb'), content_type=content_type)
@@ -179,7 +268,7 @@ def subscribe_newsletter(request):
     if created:
         send_subscription_confirmation(subscriber)
         return JsonResponse({'ok': True, 'message': 'Subscribed! You will now receive new property and blog updates.'})
-    return JsonResponse({'ok': True, 'message': 'You are already subscribed to Norvel Estates updates.'})
+    return JsonResponse({'ok': True, 'message': 'You are already subscribed to Spers Properties updates.'})
 
 
 @require_POST

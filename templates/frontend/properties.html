@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Browse selected homes for sale and rent across Port Harcourt with Norvel Estates." />
-    <title>Properties | Norvel Estates</title>
+    <meta name="description" content="Browse selected homes for sale and rent across Port Harcourt with Spers Properties." />
+    <title>Properties | Spers Properties</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
@@ -14,7 +14,7 @@
     <div class="info-header-shell">
       <section class="hero info-header-banner">
         <nav class="nav">
-          <a class="brand" href="index.html"><span class="home-icon"><svg class="ui-icon icon-house" aria-hidden="true" focusable="false"><use href="icons.svg#house"></use></svg></span><b>Norvel</b><em>Estates</em></a>
+          <a class="brand" href="index.html"><span class="home-icon"><img class="brand-mark-image" src="/brand-mark.png" alt="" /></span><b>Spers</b><em>Properties</em></a>
           <div class="links"><a href="index.html">Home</a><a class="active" href="properties.html" aria-current="page">Properties</a><a href="about.html">About</a><a href="blogs.html">Blogs</a></div>
           <div class="contact"><a class="get-in-touch" href="contact.html">Get in Touch <svg class="ui-icon icon-arrow-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-right"></use></svg></a><a class="sign-in" href="{% if request.user.is_authenticated %}{% if request.user.is_staff %}{% url 'admin:index' %}{% else %}{% url 'homebuyer:dashboard' %}{% endif %}{% else %}signin.html{% endif %}"><svg class="sign-in-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"></circle><path d="M2.5 14c.4-2.8 2.4-4.3 5.5-4.3s5.1 1.5 5.5 4.3"></path></svg><span>{% if request.user.is_authenticated %}Dashboard{% else %}Sign In{% endif %}</span></a><button class="chat" type="button" aria-label="Open navigation menu" aria-expanded="false"><svg class="ui-icon icon-menu" aria-hidden="true" focusable="false"><use href="icons.svg#menu"></use></svg><svg class="ui-icon icon-close" aria-hidden="true" focusable="false"><use href="icons.svg#close"></use></svg></button></div>
           <div class="mobile-menu" aria-label="Mobile navigation">
@@ -33,7 +33,7 @@
 
     <main>
       <section class="featured-listings properties-listings" id="properties-listings" aria-labelledby="properties-title">
-        <p class="eyebrow">the norvel collection</p>
+        <p class="eyebrow">the spers collection</p>
         <h2 id="properties-title">Homes for your <i>next chapter.</i></h2>
         <p class="properties-intro">Explore homes for sale and rent across Port Harcourt. Listing details and availability are examples for this website demo.</p>
         <div class="listing-toolbar property-toolbar">
@@ -51,33 +51,28 @@
           </label>
           <p class="properties-count" aria-live="polite">Showing <b data-range-start>1</b>–<b data-range-end>4</b> of <b data-visible-count>6</b> <span data-home-label>homes</span> · <b data-saved-count>0</b> saved</p>
         </div>
-        <p class="properties-empty" hidden>No homes match your search. Try another area or filter.</p>
+        <p class="properties-empty" {% if properties %}hidden{% endif %}>
+          {% if search_had_no_results and suggested_properties %}No exact matches{% if suggestion_location %} in {{ suggestion_location }}{% endif %}. Here are some homes you may like.
+          {% elif search_had_no_results %}No exact matches{% if suggestion_location %} in {{ suggestion_location }}{% endif %}. Try another search or check back later.
+          {% elif has_property_search %}No homes match your search. Try another area or filter.
+          {% else %}No properties are listed yet.{% endif %}
+        </p>
         <div class="listing-grid property-grid">
           {% for property in properties %}
-            <article class="home-card" data-category="{% if property.property_type == 'house' %}villas{% elif property.property_type == 'apartment' %}penthouses{% elif property.property_type == 'commercial' %}modern{% else %}estates{% endif %}">
-              <div class="home-photo {% if not property.image %}{% cycle 'home-one' 'home-two' 'home-three' 'home-four' 'home-five' 'home-six' %}{% endif %}"{% if property.image %} style="background-image: url('{{ property.image.url }}');"{% endif %}>
-                <b><svg class="ui-icon icon-sparkle" aria-hidden="true" focusable="false"><use href="icons.svg#sparkle"></use></svg> {% if property.featured %}Featured{% else %}{{ property.get_status_display }}{% endif %}</b>
-                <button class="property-save" type="button" aria-label="Save {{ property.title }}" aria-pressed="false"><svg class="ui-icon icon-heart" aria-hidden="true" focusable="false"><use href="icons.svg#heart"></use></svg></button>
-              </div>
-              <div class="home-details">
-                <header><span>{{ property.get_property_type_display }}</span><em{% if property.listing_type == 'rent' %} class="rent"{% endif %}>{{ property.get_listing_type_display }}</em></header>
-                <h3>{{ property.title }}</h3>
-                <p><svg class="ui-icon icon-location" aria-hidden="true" focusable="false"><use href="icons.svg#location"></use></svg> {{ property.location }}</p>
-                <div class="home-specs">
-                  <span><i aria-hidden="true"><svg class="ui-icon icon-bed" aria-hidden="true" focusable="false"><use href="icons.svg#bed"></use></svg></i>{{ property.bedrooms }} Beds</span>
-                  <span><i aria-hidden="true"><svg class="ui-icon icon-bath" aria-hidden="true" focusable="false"><use href="icons.svg#bath"></use></svg></i>{{ property.bathrooms }} Baths</span>
-                  <span><i aria-hidden="true"><svg class="ui-icon icon-area" aria-hidden="true" focusable="false"><use href="icons.svg#area"></use></svg></i>{{ property.area_sqm|floatformat:0 }} sqm</span>
-                </div>
-                <footer>
-                  <strong>₦{{ property.price|floatformat:0 }}{% if property.listing_type == 'rent' %}<small>/yr</small>{% endif %}</strong>
-                  <a href="{% url 'homebuyer:tour_chat' %}?property={{ property.title|urlencode }}&location={{ property.location|urlencode }}&price=%E2%82%A6{{ property.price|floatformat:0|urlencode }}">Book a tour <b><svg class="ui-icon icon-arrow-up-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-up-right"></use></svg></b></a>
-                </footer>
-              </div>
-            </article>
-          {% empty %}
-            <p class="properties-empty" style="grid-column: 1 / -1;">No properties are listed yet. Add properties in the admin dashboard to display them here.</p>
+            {% include "frontend/_property_card.html" with property=property %}
           {% endfor %}
         </div>
+        {% if suggested_properties %}
+          <section class="suggested-properties" aria-labelledby="suggested-properties-title">
+            <p class="eyebrow">you may also like</p>
+            <h2 id="suggested-properties-title">Other homes{% if suggestion_location %} in <i>{{ suggestion_location }}</i>{% else %} to explore{% endif %}</h2>
+            <div class="listing-grid suggested-grid">
+              {% for property in suggested_properties %}
+                {% include "frontend/_property_card.html" with property=property %}
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
         <nav class="property-pagination" aria-label="Property pagination">
           <button class="property-page-prev" type="button" aria-label="Previous page" disabled><svg class="ui-icon icon-arrow-left" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-left"></use></svg> Previous</button>
           <div class="property-page-numbers"></div>
@@ -89,7 +84,7 @@
     <footer class="site-footer info-footer" id="site-footer">
       <div class="footer-panel">
         <div class="footer-brand-block">
-          <a class="brand footer-brand" href="index.html"><span class="home-icon"><svg class="ui-icon icon-house" aria-hidden="true" focusable="false"><use href="icons.svg#house"></use></svg></span><b>Norvel</b><em>Estates</em></a>
+          <a class="brand footer-brand" href="index.html"><span class="home-icon"><img class="brand-mark-image" src="/brand-mark.png" alt="" /></span><b>Spers</b><em>Properties</em></a>
           <p>Boutique real estate for Port Harcourt. Explore curated homes across Rivers State, from Old GRA to Woji.</p>
           <form class="footer-subscribe-form">
             <label class="visually-hidden" for="footer-email">Your email for new listings</label>
@@ -106,7 +101,7 @@
           <a href="index.html#cities">Browse locations</a>
           <a href="properties.html#properties-listings">Collections</a>
           <a href="contact.html#contact-form">Private viewings</a>
-          <a href="about.html">About Norvel</a>
+          <a href="about.html">About Spers</a>
         </nav>
         <nav class="footer-column" aria-label="Services">
           <h2>Services</h2>
@@ -123,7 +118,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <p>© 2026 Norvel Estates. Port Harcourt homes, thoughtfully found.</p>
+        <p>© 2026 Spers Properties. Port Harcourt homes, thoughtfully found.</p>
         <nav aria-label="Legal">
           <a href="privacy.html">Privacy</a>
           <a href="terms.html">Terms</a>

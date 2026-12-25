@@ -39,7 +39,7 @@ def classify_attachment(uploaded_file):
 def serialize_chat_message(msg, homebuyer_user=None):
     """Serialize a TourChatMessage for JSON polling and AJAX responses."""
     if msg.is_admin_reply:
-        sender_name = 'Norvel Advisor'
+        sender_name = 'Spers Advisor'
     else:
         user = homebuyer_user or msg.sender
         sender_name = user.get_short_name() or user.username

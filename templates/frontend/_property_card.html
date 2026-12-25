@@ -1,0 +1,21 @@
+{% load humanize %}
+<article class="home-card" data-category="{% if property.property_type == 'house' %}villas{% elif property.property_type == 'apartment' %}penthouses{% elif property.property_type == 'commercial' %}modern{% else %}estates{% endif %}">
+  <div class="home-photo {% if not property.image %}{% cycle 'home-one' 'home-two' 'home-three' 'home-four' 'home-five' 'home-six' %}{% endif %}"{% if property.image %} style="background-image: url('{{ property.image.url }}');"{% endif %}>
+    <b><svg class="ui-icon icon-sparkle" aria-hidden="true" focusable="false"><use href="icons.svg#sparkle"></use></svg> {% if property.featured %}Featured{% else %}{{ property.get_status_display }}{% endif %}</b>
+    <button class="property-save" type="button" aria-label="Save {{ property.title }}" aria-pressed="false"><svg class="ui-icon icon-heart" aria-hidden="true" focusable="false"><use href="icons.svg#heart"></use></svg></button>
+  </div>
+  <div class="home-details">
+    <header><span>{{ property.get_property_type_display }}</span><em{% if property.listing_type == 'rent' %} class="rent"{% endif %}>{{ property.get_listing_type_display }}</em></header>
+    <h3>{{ property.title }}</h3>
+    <p><svg class="ui-icon icon-location" aria-hidden="true" focusable="false"><use href="icons.svg#location"></use></svg> {{ property.location }}</p>
+    <div class="home-specs">
+      <span><i aria-hidden="true"><svg class="ui-icon icon-bed" aria-hidden="true" focusable="false"><use href="icons.svg#bed"></use></svg></i>{{ property.bedrooms }} Beds</span>
+      <span><i aria-hidden="true"><svg class="ui-icon icon-bath" aria-hidden="true" focusable="false"><use href="icons.svg#bath"></use></svg></i>{{ property.bathrooms }} Baths</span>
+      <span><i aria-hidden="true"><svg class="ui-icon icon-area" aria-hidden="true" focusable="false"><use href="icons.svg#area"></use></svg></i>{{ property.area_sqm|floatformat:0 }} sqm</span>
+    </div>
+    <footer>
+      <strong>₦{{ property.price|floatformat:0|intcomma }}{% if property.listing_type == 'rent' %}<small>/yr</small>{% endif %}</strong>
+      <a href="{% url 'homebuyer:tour_chat' %}?property={{ property.title|urlencode }}&location={{ property.location|urlencode }}&price=%E2%82%A6{{ property.price|floatformat:0|urlencode }}">Book a tour <b><svg class="ui-icon icon-arrow-up-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-up-right"></use></svg></b></a>
+    </footer>
+  </div>
+</article>

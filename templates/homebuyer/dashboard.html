@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Homebuyer Dashboard | Norvel Estates</title>
+    <title>Homebuyer Dashboard | Spers Properties</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
@@ -68,11 +68,11 @@
         height: 38px;
         place-items: center;
         border-radius: 11px;
-        background: linear-gradient(145deg, #ff9a59, var(--accent));
+        background: transparent;
         color: #fff;
-        box-shadow: 0 8px 20px rgb(239 108 47 / 32%);
+        box-shadow: none;
       }
-      .brand-mark svg { width: 20px; height: 20px; }
+      .brand-mark img { width: 38px; height: 38px; object-fit: contain; }
       .brand em { font-style: normal; color: #b7aba2; font-weight: 500; margin-left: 4px; }
 
       .sidebar-label {
@@ -478,10 +478,8 @@
 
       <aside class="sidebar" id="buyer-sidebar">
         <a class="brand" href="/">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3V10.5Z"/><path d="M9 21v-6h6v6"/></svg>
-          </span>
-          <span>Norvel<em>Estates</em></span>
+          <span class="brand-mark" aria-hidden="true"><img src="/brand-mark.png" alt="" /></span>
+          <span>Spers<em>Properties</em></span>
         </a>
 
         <div class="sidebar-label">Client Portal</div>
@@ -508,7 +506,7 @@
           <a class="side-link" href="/blogs.html">
             <span class="side-link-left">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-              <span>Norvel Journal</span>
+              <span>Spers Journal</span>
             </span>
           </a>
           <a class="side-link" href="/contact.html">
@@ -568,7 +566,7 @@
             <div>
               <p class="eyebrow">Your Private Search</p>
               <h2>Welcome back, <i>{{ request.user.get_short_name|default:request.user.username }}.</i></h2>
-              <p class="sub">Track your property tour conversations, share photos or documents, and hear directly from Norvel advisors.</p>
+              <p class="sub">Track your property tour conversations, share photos or documents, and hear directly from Spers advisors.</p>
             </div>
             <div class="stats-row">
               <div class="stat-glass">
@@ -628,7 +626,7 @@
                       </p>
                       <p class="thread-preview">
                         {% if thread.last_message %}
-                          <strong>{% if thread.last_message.is_admin_reply %}Norvel Advisor{% else %}You{% endif %}:</strong>
+                          <strong>{% if thread.last_message.is_admin_reply %}Spers Advisor{% else %}You{% endif %}:</strong>
                           {% if thread.last_message.body %}{{ thread.last_message.body }}{% else %}Sent an attachment{% endif %}
                         {% else %}
                           Open chat to request a viewing time with our advisor.

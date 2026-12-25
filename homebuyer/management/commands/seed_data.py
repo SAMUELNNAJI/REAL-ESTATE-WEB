@@ -246,7 +246,7 @@ BLOG_POSTS = [
         "title": "Seven details worth noticing at your next viewing",
         "category": "HOME NOTES",
         "read_time_minutes": 7,
-        "author_name": "Norvel Local Team",
+        "author_name": "Spers Properties Team",
         "excerpt": (
             "A considered checklist for looking beyond the first impression "
             "and asking better questions at every property you visit."
@@ -290,14 +290,14 @@ For detached and semi-detached properties, the boundary matters enormously. Wher
 
 The best viewings are the ones where you have read the floor plan before you arrive, written down three questions, and given yourself enough time to make a second circuit of the property alone. First impressions matter — but they are the beginning of the conversation, not the end.
 
-If you would like a Norvel agent to accompany you on a viewing and prompt these questions in real time, get in touch and we will arrange it.
+If you would like a Spers agent to accompany you on a viewing and prompt these questions in real time, get in touch and we will arrange it.
 """.strip(),
     },
     {
         "title": "Old GRA, Woji, or GRA Phase 2: which neighbourhood fits your life?",
         "category": "LOCAL GUIDE",
         "read_time_minutes": 8,
-        "author_name": "Norvel Local Team",
+        "author_name": "Spers Properties Team",
         "excerpt": (
             "A plain-language comparison of Port Harcourt's three most requested "
             "residential areas — what each one offers, what it costs, and who tends to love it."
@@ -346,7 +346,7 @@ If you would like to visit all three neighbourhoods on the same day and talk thr
         "title": "What 'C of O' actually means and why it matters before you buy",
         "category": "BUYING GUIDE",
         "read_time_minutes": 6,
-        "author_name": "Norvel Local Team",
+        "author_name": "Spers Properties Team",
         "excerpt": (
             "The Certificate of Occupancy is the most important document in a Nigerian "
             "property transaction. Here is what it confirms, what to do if a property does not have one, "
@@ -394,7 +394,7 @@ If you are unsure about the title position on a specific property you are consid
         "title": "How to budget for buying a home in Port Harcourt",
         "category": "BUYING GUIDE",
         "read_time_minutes": 7,
-        "author_name": "Norvel Local Team",
+        "author_name": "Spers Properties Team",
         "excerpt": (
             "The purchase price is only one line on the spreadsheet. "
             "Here is a full breakdown of the costs that come with buying property in Rivers State."
@@ -406,7 +406,7 @@ Most first-time buyers focus on the headline price when they begin their search.
 
 **Agency fee**
 
-In Port Harcourt, the buyer's agency fee is typically 5 percent of the agreed purchase price, paid to the selling agent. Some agencies charge 10 percent — make sure you understand the fee structure before you instruct anyone. At Norvel, our fees are discussed openly at the start of every conversation.
+In Port Harcourt, the buyer's agency fee is typically 5 percent of the agreed purchase price, paid to the selling agent. Some agencies charge 10 percent — make sure you understand the fee structure before you instruct anyone. At Spers, our fees are discussed openly at the start of every conversation.
 
 **Legal fees**
 
@@ -456,7 +456,7 @@ If you would like to talk through the numbers for a specific property you are co
         "title": "Five things that actually affect property value in Port Harcourt",
         "category": "MARKET INSIGHT",
         "read_time_minutes": 5,
-        "author_name": "Norvel Local Team",
+        "author_name": "Spers Properties Team",
         "excerpt": (
             "Beyond location and bedrooms, these are the factors our agents see "
             "move the needle on price — and on how quickly a property sells."
@@ -503,7 +503,7 @@ Our agents know what to look for and what questions to ask. If you would like gu
         "title": "Renting in Port Harcourt: a practical guide for first-timers",
         "category": "RENTING GUIDE",
         "read_time_minutes": 6,
-        "author_name": "Norvel Local Team",
+        "author_name": "Spers Properties Team",
         "excerpt": (
             "From shortlisting to signing: what to expect from the rental process "
             "in Rivers State, and how to protect yourself as a tenant."
@@ -511,7 +511,7 @@ Our agents know what to look for and what questions to ask. If you would like gu
         "featured": False,
         "published": True,
         "content": """
-Renting a home in Port Harcourt works differently from renting in the UK, the US, or most of West Africa's other major cities. Understanding the conventions upfront saves a great deal of time, money, and frustration.
+Renting a home in Port Harcourt has its own conventions. Understanding the process upfront saves a great deal of time, money, and frustration.
 
 **Rents are paid annually, not monthly**
 

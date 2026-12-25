@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Get to know Norvel Estates and our Port Harcourt-focused approach to finding a home." />
-    <title>About Norvel Estates | Port Harcourt</title>
+    <meta name="description" content="Get to know Spers Properties and our Port Harcourt-focused approach to finding a home." />
+    <title>About Spers Properties | Port Harcourt</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
@@ -14,7 +14,7 @@
     <div class="info-header-shell">
       <section class="hero info-header-banner">
         <nav class="nav">
-          <a class="brand" href="index.html"><span class="home-icon"><svg class="ui-icon icon-house" aria-hidden="true" focusable="false"><use href="icons.svg#house"></use></svg></span><b>Norvel</b><em>Estates</em></a>
+          <a class="brand" href="index.html"><span class="home-icon"><img class="brand-mark-image" src="/brand-mark.png" alt="" /></span><b>Spers</b><em>Properties</em></a>
           <div class="links"><a href="index.html">Home</a><a href="properties.html">Properties</a><a class="active" href="about.html" aria-current="page">About</a><a href="blogs.html">Blogs</a></div>
           <div class="contact"><a class="get-in-touch" href="contact.html">Get in Touch <svg class="ui-icon icon-arrow-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-right"></use></svg></a><a class="sign-in" href="{% if request.user.is_authenticated %}{% if request.user.is_staff %}{% url 'admin:index' %}{% else %}{% url 'homebuyer:dashboard' %}{% endif %}{% else %}signin.html{% endif %}"><svg class="sign-in-icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"></circle><path d="M2.5 14c.4-2.8 2.4-4.3 5.5-4.3s5.1 1.5 5.5 4.3"></path></svg><span>{% if request.user.is_authenticated %}Dashboard{% else %}Sign In{% endif %}</span></a><button class="chat" type="button" aria-label="Open navigation menu" aria-expanded="false"><svg class="ui-icon icon-menu" aria-hidden="true" focusable="false"><use href="icons.svg#menu"></use></svg><svg class="ui-icon icon-close" aria-hidden="true" focusable="false"><use href="icons.svg#close"></use></svg></button></div>
           <div class="mobile-menu" aria-label="Mobile navigation">
@@ -25,7 +25,7 @@
         <div class="hero-copy info-header-copy">
           <p class="places"><strong>PORT HARCOURT</strong><span>Local real estate, thoughtfully found</span></p>
           <h1>Local insight.<br />A place to <i>call your own.</i></h1>
-          <p>Norvel Estates is a Port Harcourt-focused real estate experience, built to make finding a home feel more considered, clear and personal.</p>
+          <p>Spers Properties is a Port Harcourt-focused real estate experience, built to make finding a home feel more considered, clear and personal.</p>
           <a class="find-btn info-header-find" href="index.html#featured-listings">Explore featured homes <span><svg class="ui-icon icon-arrow-up-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-up-right"></use></svg></span></a>
         </div>
       </section>
@@ -60,7 +60,7 @@
     <footer class="site-footer info-footer" id="site-footer">
       <div class="footer-panel">
         <div class="footer-brand-block">
-          <a class="brand footer-brand" href="index.html"><span class="home-icon"><svg class="ui-icon icon-house" aria-hidden="true" focusable="false"><use href="icons.svg#house"></use></svg></span><b>Norvel</b><em>Estates</em></a>
+          <a class="brand footer-brand" href="index.html"><span class="home-icon"><img class="brand-mark-image" src="/brand-mark.png" alt="" /></span><b>Spers</b><em>Properties</em></a>
           <p>Boutique real estate for Port Harcourt. Explore curated homes across Rivers State, from Old GRA to Woji.</p>
           <form class="footer-subscribe-form">
             <label class="visually-hidden" for="footer-email">Your email for new listings</label>
@@ -77,7 +77,7 @@
           <a href="index.html#cities">Browse locations</a>
           <a href="properties.html#properties-listings">Collections</a>
           <a href="contact.html#contact-form">Private viewings</a>
-          <a href="about.html">About Norvel</a>
+          <a href="about.html">About Spers</a>
         </nav>
         <nav class="footer-column" aria-label="Services">
           <h2>Services</h2>
@@ -94,7 +94,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <p>© 2026 Norvel Estates. Port Harcourt homes, thoughtfully found.</p>
+        <p>© 2026 Spers Properties. Port Harcourt homes, thoughtfully found.</p>
         <nav aria-label="Legal">
           <a href="privacy.html">Privacy</a>
           <a href="terms.html">Terms</a>

@@ -1,4 +1,4 @@
-# Norvel Estates
+# Spers Properties
 
 A Django real estate platform for Port Harcourt property listings, blog, and homebuyer accounts.
 
@@ -78,13 +78,19 @@ See `.env.example` for the full list including optional email and CORS settings.
 
 1. Create a PostgreSQL database and set `DATABASE_URL` on your web service to its internal connection URL. SQLite data on a free web service is not persistent.
 2. In **Render → your web service → Environment**, set `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD`. Optionally set `DJANGO_SUPERUSER_USERNAME`. Use a strong, unique password and do not commit it to the repository.
-3. In **Settings → Build & Deploy**, set the Start Command to:
+3. In **Settings → Build & Deploy**, keep the build and start commands separate:
 
+   **Build Command**
+   ```sh
+   pip install -r requirements.txt
+   ```
+
+   **Start Command**
    ```sh
    bash deploy.sh
    ```
 
-   This script runs migrations, collects static files, and creates or updates the superuser before starting Gunicorn. It stops immediately if any setup command fails, so the deploy log will show which step needs attention.
+   Do not use `bash deploy.sh` as the Build Command. Render must install Django and the other requirements before the start script runs. The start script runs migrations, collects static files, and creates or updates the superuser before starting Gunicorn. It stops immediately if any setup command fails, so the deploy log will show which step needs attention.
 4. Sign in at `https://<your-render-service>.onrender.com/auth/signin/` with the configured username (or email) and password. The admin dashboard is at `/admin/`.
 
 The configured password is applied each time the service starts. If you change the admin password in Django, update `DJANGO_SUPERUSER_PASSWORD` in Render too, or a restart will restore the environment value.

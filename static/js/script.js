@@ -2,6 +2,45 @@ window.addEventListener('DOMContentLoaded', () => {
   requestAnimationFrame(() => document.body.classList.add('site-loaded'));
 });
 
+const heroBackgrounds = document.querySelectorAll('.hero-background');
+if (heroBackgrounds.length === 2 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const heroImages = [
+    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2200&q=90',
+    'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2200&q=90',
+    'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2200&q=90',
+    'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=2200&q=90',
+  ];
+  let activeLayer = 0;
+  let activeImage = 0;
+
+  window.setInterval(() => {
+    const nextLayer = 1 - activeLayer;
+    activeImage = (activeImage + 1) % heroImages.length;
+    heroBackgrounds[nextLayer].style.backgroundImage = `url("${heroImages[activeImage]}")`;
+    heroBackgrounds[nextLayer].classList.add('is-active');
+    heroBackgrounds[activeLayer].classList.remove('is-active');
+    activeLayer = nextLayer;
+  }, 7000);
+}
+
+const heroListings = [...document.querySelectorAll('[data-hero-listing]')];
+if (heroListings.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let activeListingIndex = 0;
+  window.setInterval(() => {
+    const activeListing = heroListings[activeListingIndex];
+    if (document.hidden || activeListing.matches(':hover, :focus-within')) return;
+
+    activeListing.classList.remove('is-active');
+    activeListing.setAttribute('aria-hidden', 'true');
+    activeListing.setAttribute('tabindex', '-1');
+    activeListingIndex = (activeListingIndex + 1) % heroListings.length;
+    const nextListing = heroListings[activeListingIndex];
+    nextListing.classList.add('is-active');
+    nextListing.removeAttribute('aria-hidden');
+    nextListing.removeAttribute('tabindex');
+  }, 5500);
+}
+
 const menuButton = document.querySelector('.chat');
 const hero = document.querySelector('.hero');
 menuButton.addEventListener('click', () => {
@@ -72,16 +111,158 @@ if (destinationGrid && 'IntersectionObserver' in window) {
 
 document.querySelectorAll('.rent-buy button').forEach(button => {
   button.addEventListener('click', () => {
-    document.querySelectorAll('.rent-buy button').forEach(item => item.classList.remove('selected'));
-    button.classList.add('selected');
-    document.querySelector('.search-form label:nth-child(3) select option').textContent = button.textContent === 'RENT' ? 'Any rent' : 'Any price';
+    const form = button.closest('.search-form');
+    form.querySelectorAll('.rent-buy button').forEach(item => {
+      const selected = item === button;
+      item.classList.toggle('selected', selected);
+      item.setAttribute('aria-pressed', String(selected));
+    });
+    form.querySelector('[name="listing_type"]').value = button.dataset.listingType;
+    const maxPriceSlider = form.querySelector('[data-price-slider="max"]');
+    maxPriceSlider.value = maxPriceSlider.max;
+    const minPriceInput = form.querySelector('[data-price-input="min"]');
+    const maxPriceInput = form.querySelector('[data-price-input="max"]');
+    minPriceInput.value = '';
+    minPriceInput.setCustomValidity('');
+    maxPriceInput.value = '';
+    maxPriceInput.setCustomValidity('');
+    form.querySelector('[data-price-slider="min"]').value = '0';
+    form.querySelector('[data-price-summary]').textContent = 'Any price';
   });
 });
+
+const searchForm = document.querySelector('.search-form');
+if (searchForm) {
+  const priceInputs = {
+    min: searchForm.querySelector('[data-price-input="min"]'),
+    max: searchForm.querySelector('[data-price-input="max"]'),
+  };
+  const priceSliders = {
+    min: searchForm.querySelector('[data-price-slider="min"]'),
+    max: searchForm.querySelector('[data-price-slider="max"]'),
+  };
+  const priceSummary = searchForm.querySelector('[data-price-summary]');
+  const priceDetails = searchForm.querySelector('.price-filter');
+  const pricePopover = searchForm.querySelector('.price-popover');
+  const formatPrice = amount => `₦${new Intl.NumberFormat('en-NG', { maximumFractionDigits: 0 }).format(amount)}`;
+  const formatPriceInput = (input, digitsBeforeCursor = null) => {
+    const rawValue = input.value.replace(/,/g, '');
+    if (!/^\d*$/.test(rawValue)) return;
+    input.value = rawValue ? new Intl.NumberFormat('en-NG', { maximumFractionDigits: 0 }).format(Number(rawValue)) : '';
+    if (digitsBeforeCursor === null || document.activeElement !== input) return;
+    let cursor = 0;
+    let digitsSeen = 0;
+    while (cursor < input.value.length && digitsSeen < digitsBeforeCursor) {
+      if (/\d/.test(input.value[cursor])) digitsSeen += 1;
+      cursor += 1;
+    }
+    input.setSelectionRange(cursor, cursor);
+  };
+  const positionPricePopover = () => {
+    const container = priceDetails.getBoundingClientRect();
+    const trigger = priceDetails.querySelector('summary').getBoundingClientRect();
+    const popover = pricePopover.getBoundingClientRect();
+    const left = Math.max(16, Math.min(trigger.left, window.innerWidth - popover.width - 16));
+    let top = trigger.top - popover.height - 12;
+    if (top < 16) top = trigger.bottom + 12;
+    if (top + popover.height > window.innerHeight - 16) {
+      top = Math.max(16, window.innerHeight - popover.height - 16);
+    }
+    pricePopover.style.left = `${left - container.left}px`;
+    pricePopover.style.top = `${top - container.top}px`;
+  };
+  const updatePriceSummary = () => {
+    const min = priceInputs.min.value.replace(/,/g, '');
+    const max = priceInputs.max.value.replace(/,/g, '');
+    priceSummary.textContent = min && max
+      ? `${formatPrice(min)} – ${formatPrice(max)}`
+      : min
+        ? `${formatPrice(min)}+`
+        : max
+          ? `Up to ${formatPrice(max)}`
+          : 'Any price';
+  };
+  const syncPriceBound = bound => {
+    const otherBound = bound === 'min' ? 'max' : 'min';
+    const slider = priceSliders[bound];
+    const otherSlider = priceSliders[otherBound];
+    const input = priceInputs[bound];
+    const rawValue = input.value.replace(/,/g, '').trim();
+    if (rawValue && (!/^\d+$/.test(rawValue) || rawValue.length > 13)) {
+      input.setCustomValidity('Enter a whole price with no more than 13 digits.');
+      return false;
+    }
+    input.setCustomValidity('');
+    let maximum = Number(slider.max);
+    if (rawValue && Number(rawValue) > maximum) {
+      maximum = Math.ceil(Number(rawValue) / 1000000000) * 1000000000;
+      priceSliders.min.max = String(maximum);
+      priceSliders.max.max = String(maximum);
+    }
+    let value = rawValue === '' ? (bound === 'min' ? 0 : maximum) : Number(rawValue);
+    value = Math.max(0, Math.min(value, maximum));
+
+    if (bound === 'min' && value > Number(otherSlider.value)) {
+      otherSlider.value = String(value);
+      priceInputs.max.value = String(value);
+    } else if (bound === 'max' && value < Number(otherSlider.value)) {
+      otherSlider.value = String(value);
+      priceInputs.min.value = String(value);
+    }
+
+    slider.value = String(value);
+    input.value = rawValue === '' && (bound === 'min' ? value === 0 : value === maximum)
+      ? ''
+      : String(value);
+    updatePriceSummary();
+    return true;
+  };
+  Object.keys(priceInputs).forEach(bound => {
+    const otherBound = bound === 'min' ? 'max' : 'min';
+    priceInputs[bound].addEventListener('input', () => {
+      const selectionStart = priceInputs[bound].selectionStart ?? priceInputs[bound].value.length;
+      const digitsBeforeCursor = priceInputs[bound].value.slice(0, selectionStart).replace(/\D/g, '').length;
+      if (!syncPriceBound(bound)) return;
+      formatPriceInput(priceInputs[bound], digitsBeforeCursor);
+      formatPriceInput(priceInputs[otherBound]);
+    });
+    priceInputs[bound].addEventListener('blur', () => {
+      formatPriceInput(priceInputs[bound]);
+      updatePriceSummary();
+    });
+    priceSliders[bound].addEventListener('input', () => {
+      priceInputs[bound].value = priceSliders[bound].value;
+      if (syncPriceBound(bound)) {
+        formatPriceInput(priceInputs[bound]);
+        formatPriceInput(priceInputs[otherBound]);
+      }
+    });
+  });
+  searchForm.querySelector('.filters').addEventListener('click', () => {
+    priceDetails.open = true;
+    positionPricePopover();
+    priceDetails.querySelector('summary').focus({ preventScroll: true });
+  });
+  priceDetails.addEventListener('toggle', () => {
+    searchForm.closest('.hero').classList.toggle('price-filter-open', priceDetails.open);
+    if (priceDetails.open) requestAnimationFrame(positionPricePopover);
+  });
+  window.addEventListener('resize', () => {
+    if (priceDetails.open) positionPricePopover();
+  });
+  window.addEventListener('scroll', () => {
+    if (priceDetails.open) positionPricePopover();
+  }, { passive: true });
+  document.addEventListener('click', event => {
+    if (!priceDetails.contains(event.target) && !event.target.closest('.filters')) {
+      priceDetails.open = false;
+    }
+  });
+}
 
 const searchButton = document.querySelector('.search');
 if (searchButton) {
   searchButton.addEventListener('click', event => {
-    event.preventDefault();
     event.currentTarget.animate([{transform:'scale(1)'},{transform:'scale(.86)'},{transform:'scale(1)'}],{duration:260});
   });
 }
@@ -114,6 +295,41 @@ document.querySelectorAll('.tour-options').forEach(group => {
     });
   });
 });
+
+const viewingVideo = document.querySelector('.viewing-video');
+const viewingPlaybackButton = document.querySelector('.tour-playback button');
+if (viewingVideo && viewingPlaybackButton) {
+  const viewingMotionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const playbackIcon = viewingPlaybackButton.querySelector('use');
+  let shouldPlayViewingVideo = !viewingMotionPreference.matches;
+
+  const updatePlaybackButton = () => {
+    const isPlaying = !viewingVideo.paused;
+    viewingPlaybackButton.setAttribute('aria-label', `${isPlaying ? 'Pause' : 'Play'} property video`);
+    viewingPlaybackButton.setAttribute('aria-pressed', String(isPlaying));
+    playbackIcon.setAttribute('href', `icons.svg#${isPlaying ? 'pause' : 'play'}`);
+  };
+  const syncViewingVideo = () => {
+    if (!shouldPlayViewingVideo || viewingMotionPreference.matches || document.hidden) {
+      viewingVideo.pause();
+      return;
+    }
+    viewingVideo.classList.remove('is-unavailable');
+    viewingVideo.play().catch(() => viewingVideo.classList.add('is-unavailable'));
+  };
+
+  viewingVideo.addEventListener('play', updatePlaybackButton);
+  viewingVideo.addEventListener('pause', updatePlaybackButton);
+  viewingVideo.addEventListener('error', () => viewingVideo.classList.add('is-unavailable'));
+  viewingPlaybackButton.addEventListener('click', () => {
+    shouldPlayViewingVideo = viewingVideo.paused;
+    syncViewingVideo();
+  });
+  document.addEventListener('visibilitychange', syncViewingVideo);
+  viewingMotionPreference.addEventListener('change', syncViewingVideo);
+  syncViewingVideo();
+  updatePlaybackButton();
+}
 
 const getCookie = name => {
   const match = document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`));
@@ -215,7 +431,7 @@ if (propertyFilters.length && propertyGrid) {
     visibleCount.textContent = String(filteredCards.length);
     rangeStart.textContent = String(filteredCards.length ? firstItem + 1 : 0);
     rangeEnd.textContent = String(lastItem);
-    homeLabel.textContent = filteredCards.length === 1 ? 'home' : 'homes';
+    if (homeLabel) homeLabel.textContent = filteredCards.length === 1 ? 'home' : 'homes';
     emptyMessage.hidden = filteredCards.length !== 0;
     if (pagination) pagination.hidden = pageCount <= 1;
     if (previousPage) previousPage.disabled = currentPage === 1;
@@ -263,7 +479,7 @@ if (propertyFilters.length && propertyGrid) {
   });
   updateProperties();
 
-  const saveButtons = propertyGrid.querySelectorAll('.property-save');
+  const saveButtons = document.querySelectorAll('.property-save');
   const savedCount = document.querySelector('[data-saved-count]');
   saveButtons.forEach(button => {
     button.addEventListener('click', () => {
@@ -272,7 +488,7 @@ if (propertyFilters.length && propertyGrid) {
       button.setAttribute('aria-pressed', String(saved));
       button.setAttribute('aria-label', `${saved ? 'Remove' : 'Save'} ${propertyName}${saved ? ' from saved homes' : ''}`);
       button.querySelector('use').setAttribute('href', `icons.svg#heart${saved ? '-filled' : ''}`);
-      savedCount.textContent = String(propertyGrid.querySelectorAll('.property-save[aria-pressed="true"]').length);
+      savedCount.textContent = String(document.querySelectorAll('.property-save[aria-pressed="true"]').length);
     });
   });
 }

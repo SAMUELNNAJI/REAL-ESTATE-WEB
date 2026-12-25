@@ -24,6 +24,8 @@ from auth_app.views import SignInView, sign_up
 urlpatterns = [
     path('admin/', include(('app.admin_urls', 'admin'), namespace='admin')),
     path('', app_views.home, name='home'),
+    path('brand-logo.png', app_views.frontend_asset, {'asset_name': 'brand-logo.png'}),
+    path('brand-mark.png', app_views.frontend_asset, {'asset_name': 'brand-mark.png'}),
     path('style.css', app_views.frontend_asset, {'asset_name': 'style.css'}),
     path('script.js', app_views.frontend_asset, {'asset_name': 'script.js'}),
     path('icons.svg', app_views.frontend_asset, {'asset_name': 'icons.svg'}),

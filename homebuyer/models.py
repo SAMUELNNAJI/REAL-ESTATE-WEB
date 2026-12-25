@@ -64,7 +64,7 @@ class BlogPost(models.Model):
     excerpt = models.TextField(max_length=400)
     content = models.TextField()
     cover_image = models.ImageField(upload_to='blogs/%Y/%m/', blank=True, null=True)
-    author_name = models.CharField(max_length=120, default='Norvel Local Team')
+    author_name = models.CharField(max_length=120, default='Spers Properties Team')
     featured = models.BooleanField(default=False)
     published = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

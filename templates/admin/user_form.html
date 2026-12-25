@@ -33,7 +33,7 @@
         {% endfor %}
       </div>
     </section>
-    <aside class="notice-card"><span>i</span><p>{% if is_team %}Team accounts can access the staff workspace. Only a super administrator can manage team accounts and access groups.{% else %}Homebuyer accounts can sign in to their personal Norvel account. This form does not grant staff access.{% endif %}</p></aside>
+    <aside class="notice-card"><span>i</span><p>{% if is_team %}Team accounts can access the staff workspace. Only a super administrator can manage team accounts and access groups.{% else %}Homebuyer accounts can sign in to their personal Spers account. This form does not grant staff access.{% endif %}</p></aside>
     <div class="form-actions"><a class="button button-quiet" href="{% if is_team %}{% url 'admin:team_list' %}{% else %}{% url 'admin:homebuyer_list' %}{% endif %}">Cancel</a><button class="button button-primary" type="submit">{{ submit_label }}</button></div>
   </form>
 {% endblock %}
