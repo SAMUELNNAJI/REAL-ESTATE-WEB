@@ -403,8 +403,13 @@
         .cover-showcase { height: 280px; }
       }
     </style>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="32x32" />
+    <link rel="stylesheet" href="/page-loader.css" />
+    <script src="/page-loader.js" defer></script>
   </head>
   <body class="info-page">
+    {% include "shared/page_loader.html" %}
     <div class="read-progress" id="read-progress"></div>
 
     <div class="info-header-shell">

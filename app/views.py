@@ -30,7 +30,11 @@ FRONTEND_PAGES = {
 FRONTEND_ASSETS = {
     'brand-logo.png': BASE_DIR / 'static' / 'images' / 'spers-properties-logo.png',
     'brand-mark.png': BASE_DIR / 'static' / 'images' / 'spers-properties-mark.png',
+    'favicon.ico': BASE_DIR / 'static' / 'images' / 'spers-properties-favicon.ico',
+    'favicon.png': BASE_DIR / 'static' / 'images' / 'spers-properties-favicon.png',
     'icons.svg': BASE_DIR / 'static' / 'images' / 'icons.svg',
+    'page-loader.css': BASE_DIR / 'static' / 'css' / 'page_loader.css',
+    'page-loader.js': BASE_DIR / 'static' / 'js' / 'page_loader.js',
     'script.js': BASE_DIR / 'static' / 'js' / 'script.js',
     'style.css': BASE_DIR / 'static' / 'css' / 'style.css',
 }
@@ -215,6 +219,7 @@ def frontend_asset(request, asset_name):
         raise Http404
     content_type = {
         '.css': 'text/css',
+        '.ico': 'image/vnd.microsoft.icon',
         '.js': 'application/javascript',
         '.png': 'image/png',
         '.svg': 'image/svg+xml',
