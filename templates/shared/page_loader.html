@@ -10,6 +10,14 @@
         <span class="loader-emblem-face"><img src="/brand-mark.png" alt="" /></span>
       </div>
     </div>
+    <script>
+      (() => {
+        const loader = document.querySelector('[data-page-loader]');
+        if (loader && document.documentElement.classList.contains('page-loader-pending')) {
+          loader.setAttribute('aria-hidden', 'false');
+        }
+      })();
+    </script>
     <img class="loader-wordmark" src="/brand-logo.png" alt="Spers Properties" />
     <p class="loader-message">Finding your place in Port Harcourt</p>
     <div class="loader-progress" role="progressbar" aria-label="Loading Spers Properties">
