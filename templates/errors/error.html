@@ -6,8 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block error_title %}Error{% endblock %} | Spers Properties</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}?v=auth-controls">
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="32x32" />
+    <link rel="stylesheet" href="/page-loader.css" />
+    <script src="/page-loader.js" defer></script>
   </head>
   <body class="info-page">
+    {% include "shared/page_loader.html" %}
     <main class="auth-main">
       <aside class="auth-story">
         <p class="eyebrow">Spers Properties</p>

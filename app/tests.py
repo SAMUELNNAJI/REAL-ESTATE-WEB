@@ -53,6 +53,8 @@ class ExistingFrontendTests(TestCase):
         self.assertContains(response, 'PORT HARCOURT')
         self.assertContains(response, 'Old GRA · Woji · Rumuola')
         self.assertNotContains(response, 'Miami')
+        self.assertContains(response, 'data-page-loader')
+        self.assertContains(response, 'href="/favicon.png"')
         self.assertContains(response, 'data-price-slider="min"')
         self.assertContains(response, 'name="min_price"')
         self.assertContains(response, 'class="viewing-video"')
@@ -248,13 +250,21 @@ class ExistingFrontendTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response['Content-Type'], 'text/css')
 
-    def test_brand_logos_are_served_as_png(self):
-        for asset_url in ('/brand-mark.png', '/brand-logo.png'):
+    def test_brand_and_loader_assets_are_served(self):
+        assets = {
+            '/brand-mark.png': 'image/png',
+            '/brand-logo.png': 'image/png',
+            '/favicon.png': 'image/png',
+            '/favicon.ico': 'image/vnd.microsoft.icon',
+            '/page-loader.css': 'text/css',
+            '/page-loader.js': 'application/javascript',
+        }
+        for asset_url, content_type in assets.items():
             with self.subTest(asset_url=asset_url):
                 response = self.client.get(asset_url)
 
                 self.assertEqual(response.status_code, 200)
-                self.assertEqual(response['Content-Type'], 'image/png')
+                self.assertEqual(response['Content-Type'], content_type)
                 self.assertTrue(b''.join(response.streaming_content))
 
     def test_existing_signin_url_displays_the_working_auth_form(self):

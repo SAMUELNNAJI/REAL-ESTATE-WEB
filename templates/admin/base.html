@@ -8,8 +8,13 @@
     <title>{{ page_title|default:"Workspace" }} | Spers Properties</title>
     <link rel="stylesheet" href="{% static 'css/admin_dashboard.css' %}?v=premium-3">
     <script src="{% static 'js/admin_dashboard.js' %}?v=premium-2" defer></script>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="32x32" />
+    <link rel="stylesheet" href="/page-loader.css" />
+    <script src="/page-loader.js" defer></script>
   </head>
   <body data-theme="light">
+    {% include "shared/page_loader.html" %}
     <div class="workspace">
       <button class="sidebar-scrim" type="button" aria-label="Close navigation" data-sidebar-close></button>
       <aside class="sidebar" id="dashboard-sidebar">

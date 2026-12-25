@@ -471,8 +471,13 @@
         .cta-btn .cta-suffix { display: none; }
       }
     </style>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="32x32" />
+    <link rel="stylesheet" href="/page-loader.css" />
+    <script src="/page-loader.js" defer></script>
   </head>
   <body>
+    {% include "shared/page_loader.html" %}
     <div class="workspace">
       <button class="sidebar-scrim" type="button" aria-label="Close navigation" data-sidebar-close></button>
 
