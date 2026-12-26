@@ -607,7 +607,7 @@ html{scroll-behavior:smooth}
 .info-page .info-header-banner{height:370px;min-height:370px;border-radius:0 0 28px 28px;background:linear-gradient(180deg,rgba(8,14,24,.86),rgba(8,14,24,.76) 42%,rgba(8,14,24,.62) 100%),url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2200&q=90") center 58%/cover no-repeat}
 /* Blog detail banner: auto height so tall hero copy never gets clipped */
 .info-page .info-header-banner.blog-detail-banner{height:auto;min-height:420px;padding-bottom:52px;display:flex;flex-direction:column}
-.info-page .info-header-banner.blog-detail-banner .hero-copy{position:static;transform:none;width:min(860px,92%);margin:auto;padding-top:0;text-align:center}
+.info-page .info-header-banner.blog-detail-banner .hero-copy{position:static;transform:none;width:min(860px,92%);margin:auto;padding-top:0;text-align:center;animation:riseIn .72s .32s cubic-bezier(.2,.75,.25,1) both}
 .info-page .info-header-copy{top:106px;width:min(760px,90%)}
 .info-page .info-header-copy h1{margin:18px 0 13px;font-size:53px;line-height:1.02;letter-spacing:-3px}
 .info-page .info-header-copy h1 i{font-size:47px;letter-spacing:-2.5px}
@@ -1156,8 +1156,8 @@ body,.info-page{background:#fff;color:var(--ink)}
 .property-category.category-commercial .category-image{background-image:url("https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=85")}
 .category-empty{width:100%;margin:0;color:#777;text-align:center}
 .listing-card{color:inherit;text-decoration:none}
-.listing-card{opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease}
-.listing-card.is-active{opacity:1;pointer-events:auto;transform:translateY(0)}
+.listing-card:not(.is-active){opacity:0 !important;visibility:hidden;pointer-events:none;z-index:0;animation:none !important;transform:translateY(8px);transition:opacity .45s ease,transform .45s ease,visibility .45s ease}
+.listing-card.is-active{opacity:1;visibility:visible;pointer-events:auto;z-index:2;transform:translateY(0);transition:opacity .45s ease,transform .45s ease}
 .listing-card:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
 @media(prefers-reduced-motion:reduce){.listing-card{transition:none}}
 

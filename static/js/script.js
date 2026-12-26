@@ -3,6 +3,7 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 const heroBackgrounds = document.querySelectorAll('.hero-background');
+const heroListings = [...document.querySelectorAll('[data-hero-listing]')];
 if (heroBackgrounds.length === 2 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const heroImages = [
     'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2200&q=90',
@@ -12,33 +13,31 @@ if (heroBackgrounds.length === 2 && !window.matchMedia('(prefers-reduced-motion:
   ];
   let activeLayer = 0;
   let activeImage = 0;
+  let activeListingIndex = 0;
 
   window.setInterval(() => {
+    if (document.hidden) return;
     const nextLayer = 1 - activeLayer;
     activeImage = (activeImage + 1) % heroImages.length;
     heroBackgrounds[nextLayer].style.backgroundImage = `url("${heroImages[activeImage]}")`;
     heroBackgrounds[nextLayer].classList.add('is-active');
     heroBackgrounds[activeLayer].classList.remove('is-active');
     activeLayer = nextLayer;
+
+    if (heroListings.length > 1) {
+      const activeListing = heroListings[activeListingIndex];
+      if (!activeListing.matches(':hover, :focus-within')) {
+        activeListing.classList.remove('is-active');
+        activeListing.setAttribute('aria-hidden', 'true');
+        activeListing.setAttribute('tabindex', '-1');
+        activeListingIndex = (activeListingIndex + 1) % heroListings.length;
+        const nextListing = heroListings[activeListingIndex];
+        nextListing.classList.add('is-active');
+        nextListing.removeAttribute('aria-hidden');
+        nextListing.removeAttribute('tabindex');
+      }
+    }
   }, 7000);
-}
-
-const heroListings = [...document.querySelectorAll('[data-hero-listing]')];
-if (heroListings.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  let activeListingIndex = 0;
-  window.setInterval(() => {
-    const activeListing = heroListings[activeListingIndex];
-    if (document.hidden || activeListing.matches(':hover, :focus-within')) return;
-
-    activeListing.classList.remove('is-active');
-    activeListing.setAttribute('aria-hidden', 'true');
-    activeListing.setAttribute('tabindex', '-1');
-    activeListingIndex = (activeListingIndex + 1) % heroListings.length;
-    const nextListing = heroListings[activeListingIndex];
-    nextListing.classList.add('is-active');
-    nextListing.removeAttribute('aria-hidden');
-    nextListing.removeAttribute('tabindex');
-  }, 5500);
 }
 
 const menuButton = document.querySelector('.chat');

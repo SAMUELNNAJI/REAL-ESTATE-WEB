@@ -304,6 +304,9 @@ class TourChatAndNavTests(TestCase):
         self.assertContains(page_resp, 'Totally agree with this!')
 
     def test_admin_chat_links_to_property_record(self):
+        from auth_app.models import UserProfile
+        UserProfile.objects.update(last_seen=None)
+
         thread = TourChatThread.objects.create(
             homebuyer=self.homebuyer,
             property_ref=self.property,
@@ -335,6 +338,9 @@ class TourChatAndNavTests(TestCase):
         self.client.force_login(self.admin_user)
         buyers_resp = self.client.get(reverse('admin:homebuyer_list'))
         self.assertContains(buyers_resp, 'https://wa.me/2348012345678')
+
+        from auth_app.models import UserProfile
+        UserProfile.objects.update(last_seen=None)
 
         thread = TourChatThread.objects.create(
             homebuyer=buyer,
@@ -469,13 +475,17 @@ class TourChatAndNavTests(TestCase):
         self.assertIn('Team-Password-42!', mail.outbox[0].body)
         self.assertEqual(mail.outbox[0].to, ['writer@norvel.test'])
 
+        writer = get_user_model().objects.get(username='writer@norvel.test')
         mail.outbox.clear()
         self.client.post(
             reverse('admin:group_update', args=[group.pk]),
-            {'name': 'Journal Writers', 'permissions': [view_blog.pk, add_blog.pk]},
+            {'name': 'Journal Writers', 'permissions': [view_blog.pk, add_blog.pk], 'members': [writer.pk]},
         )
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn('Permissions Were Updated', mail.outbox[0].subject)
+
+        from auth_app.models import UserProfile
+        UserProfile.objects.update(last_seen=None)
 
         thread = TourChatThread.objects.create(
             homebuyer=self.homebuyer,
