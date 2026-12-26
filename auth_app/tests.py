@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
 from django.core import mail
@@ -56,6 +57,8 @@ class AuthenticationTests(TestCase):
         )
 
         self.assertRedirects(response, reverse('homebuyer:dashboard'))
+        self.assertEqual(response.cookies[settings.SESSION_COOKIE_NAME]['max-age'], 86400)
+        self.assertEqual(self.client.get(reverse('homebuyer:dashboard')).status_code, 200)
 
     def test_superuser_can_sign_in_with_username_and_reaches_admin(self):
         user_model = get_user_model()

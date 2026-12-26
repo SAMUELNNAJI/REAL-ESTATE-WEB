@@ -113,7 +113,7 @@ class SignInView(LoginView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        self.request.session.set_expiry(1209600 if form.cleaned_data['remember_me'] else 0)
+        self.request.session.set_expiry(1209600 if form.cleaned_data['remember_me'] else 86400)
         return response
 
     def get_default_redirect_url(self):
