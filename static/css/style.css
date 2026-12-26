@@ -1176,4 +1176,13 @@ body,.info-page{background:#fff;color:var(--ink)}
   .hero-copy{top:140px}
   .hero h1{font-size:33px}
   .hero-copy p{font-size:11px}
+  .listing-card{width:min(250px,calc(100vw - 32px))}
+  .listing-info{min-width:0;flex:1}
+  .listing-info strong,.listing-info p{
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+    overflow-wrap:anywhere;
+    -webkit-line-clamp:2;
+  }
 }
