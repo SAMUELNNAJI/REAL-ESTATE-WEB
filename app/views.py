@@ -12,7 +12,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from app.emails import send_contact_inquiry_emails, send_subscription_confirmation
-from homebuyer.models import BlogComment, BlogPost, ContactInquiry, NewsletterSubscriber, Property
+from homebuyer.models import (
+    BlogComment,
+    BlogPost,
+    ContactInquiry,
+    NewsletterSubscriber,
+    Property,
+    SavedProperty,
+)
 
 BASE_DIR = settings.BASE_DIR
 
@@ -49,6 +56,14 @@ def frontend_page(request, page_name):
         raise Http404
     context = {}
     if page_name in {'index', 'properties'}:
+        context['saved_property_ids'] = (
+            set(
+                SavedProperty.objects.filter(user=request.user)
+                .values_list('property_ref_id', flat=True)
+            )
+            if request.user.is_authenticated
+            else set()
+        )
         public_properties = Property.objects.filter(
             status__in=[Property.Status.AVAILABLE, Property.Status.UNDER_OFFER]
         ).order_by('-featured', '-created_at')

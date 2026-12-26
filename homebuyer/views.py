@@ -1,14 +1,16 @@
 import json
 from pathlib import Path
+from urllib.parse import urlencode
 
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_GET
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_GET, require_POST
 
-from .models import Property, TourChatMessage, TourChatThread
+from .models import Property, SavedProperty, TourChatMessage, TourChatThread
 
 MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024  # 25 MB
 IMAGE_EXTS = {'.png', '.jpg', '.jpeg', '.gif', '.webp'}
@@ -94,6 +96,54 @@ def dashboard(request):
             'scheduled_count': scheduled_count,
         },
     )
+
+
+@login_required
+def saved_properties(request):
+    return render(
+        request,
+        'homebuyer/saved_properties.html',
+        {
+            'saved_properties': SavedProperty.objects.filter(user=request.user)
+            .select_related('property_ref'),
+            'saved_property_ids': set(
+                SavedProperty.objects.filter(user=request.user)
+                .values_list('property_ref_id', flat=True)
+            ),
+        },
+    )
+
+
+@require_POST
+def toggle_saved_property(request, pk):
+    return_to = request.POST.get('return_to', '')
+    if not url_has_allowed_host_and_scheme(
+        return_to,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return_to = reverse('homebuyer:saved_properties')
+
+    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+    if not request.user.is_authenticated:
+        login_url = f"{reverse('auth_app:signin')}?{urlencode({'next': return_to})}"
+        if is_ajax:
+            return JsonResponse({'ok': False, 'login_url': login_url}, status=401)
+        return redirect(login_url)
+
+    saved_value = request.POST.get('saved')
+    if saved_value not in {'true', 'false'}:
+        return JsonResponse({'ok': False, 'error': 'Invalid saved-property action.'}, status=400)
+
+    property_obj = get_object_or_404(Property, pk=pk)
+    if saved_value == 'true':
+        SavedProperty.objects.get_or_create(user=request.user, property_ref=property_obj)
+    else:
+        SavedProperty.objects.filter(user=request.user, property_ref=property_obj).delete()
+
+    if is_ajax:
+        return JsonResponse({'ok': True, 'saved': saved_value == 'true'})
+    return redirect(return_to)
 
 
 @login_required

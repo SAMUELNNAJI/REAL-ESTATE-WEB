@@ -509,19 +509,66 @@ if (propertyFilters.length && propertyGrid) {
   });
   updateProperties();
 
-  const saveButtons = document.querySelectorAll('.property-save');
-  const savedCount = document.querySelector('[data-saved-count]');
-  saveButtons.forEach(button => {
-    button.addEventListener('click', () => {
-      const saved = button.getAttribute('aria-pressed') !== 'true';
-      const propertyName = button.closest('.home-card').querySelector('.home-details h3').textContent.trim();
-      button.setAttribute('aria-pressed', String(saved));
-      button.setAttribute('aria-label', `${saved ? 'Remove' : 'Save'} ${propertyName}${saved ? ' from saved homes' : ''}`);
-      button.querySelector('use').setAttribute('href', `icons.svg#heart${saved ? '-filled' : ''}`);
-      savedCount.textContent = String(document.querySelectorAll('.property-save[aria-pressed="true"]').length);
-    });
-  });
 }
+
+const propertySaveForms = document.querySelectorAll('.property-save-form');
+const savedCount = document.querySelector('[data-saved-count]');
+const updateSavedCount = () => {
+  if (savedCount) {
+    savedCount.textContent = String(document.querySelectorAll('.property-save[aria-pressed="true"]').length);
+  }
+};
+updateSavedCount();
+propertySaveForms.forEach(form => {
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = form.querySelector('.property-save');
+    const saved = button.getAttribute('aria-pressed') !== 'true';
+    const savedInput = form.querySelector('[name="saved"]');
+    const propertyName = button.closest('.home-card').querySelector('.home-details h3').textContent.trim();
+    savedInput.value = String(saved);
+    button.disabled = true;
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: new FormData(form),
+        credentials: 'same-origin',
+      });
+      const result = await response.json();
+      if (response.status === 401 && result.login_url) {
+        window.location.assign(result.login_url);
+        return;
+      }
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error || 'Unable to update saved homes. Please try again.');
+      }
+
+      button.setAttribute('aria-pressed', String(result.saved));
+      button.setAttribute(
+        'aria-label',
+        `${result.saved ? 'Remove' : 'Save'} ${propertyName}${result.saved ? ' from saved homes' : ''}`,
+      );
+      button.querySelector('use').setAttribute('href', `icons.svg#heart${result.saved ? '-filled' : ''}`);
+      savedInput.value = String(!result.saved);
+      updateSavedCount();
+
+      const savedGrid = form.closest('.saved-homes-grid');
+      if (savedGrid && !result.saved) {
+        form.closest('.home-card').remove();
+        if (!savedGrid.querySelector('.home-card')) {
+          savedGrid.hidden = true;
+          document.querySelector('.saved-homes-empty').hidden = false;
+        }
+      }
+    } catch (error) {
+      window.alert(error.message || 'Unable to update saved homes. Please try again.');
+    } finally {
+      button.disabled = false;
+    }
+  });
+});
 
 const blogGrid = document.querySelector('.blog-grid');
 const blogPagination = document.querySelector('.blog-pagination');

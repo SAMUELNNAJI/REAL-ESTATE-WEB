@@ -1,0 +1,74 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    {% include "shared/page_loader_bootstrap.html" %}
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Review the homes you saved with Spers Properties.">
+    <title>Saved Homes | Spers Properties</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/page-loader.css">
+    <script src="/page-loader.js" defer></script>
+    <style>
+      .saved-page-header { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:24px 7.5%; background:#fff; border-bottom:1px solid #eee; }
+      .saved-page-header .brand { color:#171310; }
+      .saved-page-actions { display:flex; align-items:center; gap:12px; }
+      .saved-page-actions a { padding:11px 16px; border-radius:24px; font-size:13px; font-weight:700; }
+      .saved-page-actions .dashboard-link { border:1px solid #e8e5e2; }
+      .saved-page-actions .browse-link { background:#171310; color:#fff; }
+      .saved-homes-section { min-height:70vh; padding:54px 7.5% 80px; background:#f4f4f2; }
+      .saved-homes-intro { margin-bottom:30px; }
+      .saved-homes-intro .eyebrow { margin:0 0 10px; color:#ef6c2f; font-size:12px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; }
+      .saved-homes-intro h1 { margin:0; color:#171310; font:500 clamp(36px,5vw,54px)/1.1 "Playfair Display",Georgia,serif; }
+      .saved-homes-intro p:last-child { margin:10px 0 0; color:#6b625d; }
+      .saved-homes-grid { align-items:stretch; }
+      .saved-homes-empty { max-width:620px; margin:30px auto; padding:42px 24px; border:1px solid #eae6e2; border-radius:22px; background:#fff; text-align:center; }
+      .saved-homes-empty h2 { margin:0 0 8px; font:600 25px "Playfair Display",Georgia,serif; }
+      .saved-homes-empty p { margin:0 0 20px; color:#6b625d; }
+      .saved-homes-empty a { display:inline-block; padding:12px 19px; border-radius:24px; background:#ef6c2f; color:#fff; font-size:13px; font-weight:700; }
+      @media(max-width:600px) {
+        .saved-page-header { align-items:flex-start; padding:18px 16px; }
+        .saved-page-actions { gap:6px; }
+        .saved-page-actions a { padding:10px 11px; font-size:11px; }
+        .saved-homes-section { padding:38px 16px 58px; }
+      }
+    </style>
+  </head>
+  <body>
+    {% include "shared/page_loader.html" %}
+    <header class="saved-page-header">
+      <a class="brand" href="/">
+        <span class="home-icon"><img class="brand-mark-image" src="/brand-mark.png" alt=""></span>
+        <b>Spers</b><em>Properties</em>
+      </a>
+      <nav class="saved-page-actions" aria-label="Homebuyer actions">
+        <a class="dashboard-link" href="{% url 'homebuyer:dashboard' %}">Dashboard</a>
+        <a class="browse-link" href="/properties.html">Explore homes</a>
+      </nav>
+    </header>
+    <main class="saved-homes-section">
+      <div class="saved-homes-intro">
+        <p class="eyebrow">Your shortlist</p>
+        <h1>Saved homes</h1>
+        <p>Keep the properties you love together and come back to them whenever you’re ready.</p>
+      </div>
+      <div class="listing-grid saved-homes-grid"{% if not saved_properties %} hidden{% endif %}>
+          {% for saved_property in saved_properties %}
+            {% with property=saved_property.property_ref %}
+              {% include "frontend/_property_card.html" %}
+            {% endwith %}
+          {% endfor %}
+      </div>
+      <section class="saved-homes-empty"{% if saved_properties %} hidden{% endif %}>
+        <h2>Your shortlist is ready when you are.</h2>
+        <p>Tap the heart on a property to save it here and compare your favourites.</p>
+        <a href="/properties.html">Browse available homes</a>
+      </section>
+    </main>
+    <script src="/script.js"></script>
+  </body>
+</html>

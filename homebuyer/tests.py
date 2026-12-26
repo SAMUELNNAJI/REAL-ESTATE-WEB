@@ -9,7 +9,16 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from .models import BlogComment, BlogPost, ContactInquiry, NewsletterSubscriber, Property, TourChatMessage, TourChatThread
+from .models import (
+    BlogComment,
+    BlogPost,
+    ContactInquiry,
+    NewsletterSubscriber,
+    Property,
+    SavedProperty,
+    TourChatMessage,
+    TourChatThread,
+)
 
 
 class EnsureSuperuserCommandTests(TestCase):
@@ -141,6 +150,74 @@ class TourChatAndNavTests(TestCase):
         poll_resp = self.client.get(reverse('homebuyer:tour_chat_messages', args=[thread.pk]))
         self.assertEqual(poll_resp.status_code, 200)
         self.assertEqual(len(poll_resp.json()['messages']), 2)
+
+    def test_homebuyer_can_save_and_remove_properties(self):
+        self.client.force_login(self.homebuyer)
+        properties_url = '/properties.html'
+        save_url = reverse('homebuyer:toggle_saved_property', args=[self.property.pk])
+
+        listing_response = self.client.get(properties_url)
+        self.assertContains(listing_response, f'action="{save_url}"')
+        self.assertContains(listing_response, 'aria-pressed="false"')
+
+        save_response = self.client.post(
+            save_url,
+            {'saved': 'true', 'return_to': properties_url},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(save_response.status_code, 200)
+        self.assertEqual(save_response.json(), {'ok': True, 'saved': True})
+        self.assertTrue(
+            SavedProperty.objects.filter(user=self.homebuyer, property_ref=self.property).exists()
+        )
+
+        saved_response = self.client.get(reverse('homebuyer:saved_properties'))
+        self.assertContains(saved_response, self.property.title)
+        self.assertContains(saved_response, 'aria-pressed="true"')
+
+        other_buyer = get_user_model().objects.create_user(
+            username='other-buyer@example.com',
+            email='other-buyer@example.com',
+            password='Buyer-Password-456!',
+        )
+        self.client.force_login(other_buyer)
+        other_saved_response = self.client.get(reverse('homebuyer:saved_properties'))
+        self.assertNotContains(other_saved_response, self.property.title)
+
+        self.client.force_login(self.homebuyer)
+        remove_response = self.client.post(
+            save_url,
+            {'saved': 'false', 'return_to': reverse('homebuyer:saved_properties')},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(remove_response.status_code, 200)
+        self.assertEqual(remove_response.json(), {'ok': True, 'saved': False})
+        self.assertFalse(
+            SavedProperty.objects.filter(user=self.homebuyer, property_ref=self.property).exists()
+        )
+        self.assertContains(
+            self.client.get(reverse('homebuyer:saved_properties')),
+            'Your shortlist is ready when you are.',
+        )
+
+    def test_guest_save_redirects_to_signin_and_rejects_invalid_action(self):
+        save_url = reverse('homebuyer:toggle_saved_property', args=[self.property.pk])
+        response = self.client.post(
+            save_url,
+            {'saved': 'true', 'return_to': '/properties.html'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.json()['login_url'], f"{reverse('auth_app:signin')}?next=%2Fproperties.html")
+
+        self.client.force_login(self.homebuyer)
+        invalid_response = self.client.post(
+            save_url,
+            {'saved': 'toggle', 'return_to': '/properties.html'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(invalid_response.status_code, 400)
+        self.assertFalse(SavedProperty.objects.exists())
 
     def test_signin_button_turns_to_dashboard_when_authenticated(self):
         # Logged out -> Sign In

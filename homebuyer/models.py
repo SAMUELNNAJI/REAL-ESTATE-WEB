@@ -56,6 +56,32 @@ class Property(models.Model):
         return self.title
 
 
+class SavedProperty(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='saved_properties',
+    )
+    property_ref = models.ForeignKey(
+        Property,
+        on_delete=models.CASCADE,
+        related_name='saved_by',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('-created_at',)
+        constraints = [
+            models.UniqueConstraint(
+                fields=('user', 'property_ref'),
+                name='unique_saved_property_per_user',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.property_ref} saved by {self.user}'
+
+
 class BlogPost(models.Model):
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=220, unique=True, blank=True)

@@ -2,7 +2,12 @@
 <article class="home-card" data-category="{% if property.property_type == 'house' %}villas{% elif property.property_type == 'apartment' %}penthouses{% elif property.property_type == 'commercial' %}modern{% else %}estates{% endif %}">
   <div class="home-photo {% if not property.image %}{% cycle 'home-one' 'home-two' 'home-three' 'home-four' 'home-five' 'home-six' %}{% endif %}"{% if property.image %} style="background-image: url('{{ property.image.url }}');"{% endif %}>
     <b><svg class="ui-icon icon-sparkle" aria-hidden="true" focusable="false"><use href="icons.svg#sparkle"></use></svg> {% if property.featured %}Featured{% else %}{{ property.get_status_display }}{% endif %}</b>
-    <button class="property-save" type="button" aria-label="Save {{ property.title }}" aria-pressed="false"><svg class="ui-icon icon-heart" aria-hidden="true" focusable="false"><use href="icons.svg#heart"></use></svg></button>
+    <form class="property-save-form" method="post" action="{% url 'homebuyer:toggle_saved_property' property.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="saved" value="{% if property.pk in saved_property_ids %}true{% else %}false{% endif %}" />
+      <input type="hidden" name="return_to" value="{{ request.get_full_path }}" />
+      <button class="property-save" type="submit" aria-label="{% if property.pk in saved_property_ids %}Remove {{ property.title }} from saved homes{% else %}Save {{ property.title }}{% endif %}" aria-pressed="{% if property.pk in saved_property_ids %}true{% else %}false{% endif %}"><svg class="ui-icon icon-heart" aria-hidden="true" focusable="false"><use href="icons.svg#heart{% if property.pk in saved_property_ids %}-filled{% endif %}"></use></svg></button>
+    </form>
   </div>
   <div class="home-details">
     <header><span>{{ property.get_property_type_display }}</span><em{% if property.listing_type == 'rent' %} class="rent"{% endif %}>{{ property.get_listing_type_display }}</em></header>
