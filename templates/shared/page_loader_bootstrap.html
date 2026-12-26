@@ -1,7 +1,15 @@
 <script>
   (() => {
+    try {
+      if (sessionStorage.getItem('spers-loader-seen') === '1') {
+        document.documentElement.classList.add('spers-loader-skip');
+        return;
+      }
+      sessionStorage.setItem('spers-loader-seen', '1');
+    } catch (_) {}
+
     const startedAt = performance.now();
-    const minimumVisibleTime = 1800;
+    const minimumVisibleTime = 15000;
     const hideFallback = () => {
       const remainingTime = Math.max(0, minimumVisibleTime - (performance.now() - startedAt));
       window.setTimeout(() => document.documentElement.classList.remove('page-loader-pending'), remainingTime);
@@ -9,6 +17,6 @@
 
     document.documentElement.classList.add('page-loader-pending');
     window.addEventListener('load', hideFallback, { once: true });
-    window.setTimeout(() => document.documentElement.classList.remove('page-loader-pending'), 10000);
+    window.setTimeout(() => document.documentElement.classList.remove('page-loader-pending'), 15500);
   })();
 </script>

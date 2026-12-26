@@ -158,6 +158,11 @@ if (searchForm) {
     input.setSelectionRange(cursor, cursor);
   };
   const positionPricePopover = () => {
+    if (window.innerWidth <= 570) {
+      pricePopover.style.left = '';
+      pricePopover.style.top = '';
+      return;
+    }
     const container = priceDetails.getBoundingClientRect();
     const trigger = priceDetails.querySelector('summary').getBoundingClientRect();
     const popover = pricePopover.getBoundingClientRect();

@@ -17,11 +17,15 @@
     overflow: hidden;
     transition: opacity .55s cubic-bezier(.22, 1, .36, 1), transform .55s cubic-bezier(.22, 1, .36, 1), visibility .55s;
   }
-  #norvel-3d-loader.is-done {
+  #norvel-3d-loader.is-done,
+  html.spers-loader-skip #norvel-3d-loader {
     opacity: 0;
     transform: scale(1.03);
     visibility: hidden;
     pointer-events: none;
+  }
+  html.spers-loader-skip #norvel-3d-loader {
+    display: none;
   }
 
   .loader-grid-floor {
@@ -266,38 +270,42 @@
     const pct = document.getElementById('norvel-loader-pct');
     if (!loader || !fill || !pct) return;
 
-    let progress = 12;
-    let dismissed = false;
+    if (document.documentElement.classList.contains('spers-loader-skip')) {
+      loader.remove();
+      return;
+    }
+    try {
+      sessionStorage.setItem('spers-loader-seen', '1');
+    } catch (_) {}
+
+    const durationMs = 15000;
     const startedAt = performance.now();
+    let dismissed = false;
 
     const setProgress = (value) => {
-      progress = Math.min(100, Math.max(progress, Math.round(value)));
-      fill.style.width = `${progress}%`;
-      pct.textContent = `${progress}%`;
+      const clamped = Math.min(100, Math.max(0, Math.round(value)));
+      fill.style.width = `${clamped}%`;
+      pct.textContent = `${clamped}%`;
     };
-    setProgress(18);
+    setProgress(1);
 
     const tick = setInterval(() => {
-      if (progress < 88) setProgress(progress + Math.random() * 14 + 4);
-    }, 90);
+      const elapsed = performance.now() - startedAt;
+      const ratio = Math.min(1, elapsed / durationMs);
+      setProgress(ratio * 99);
+      if (elapsed >= durationMs) {
+        finish();
+      }
+    }, 100);
 
     const finish = () => {
       if (dismissed) return;
       dismissed = true;
       clearInterval(tick);
-      const elapsed = performance.now() - startedAt;
-      const wait = Math.max(0, 420 - elapsed);
-      setTimeout(() => {
-        setProgress(100);
-        setTimeout(() => loader.classList.add('is-done'), 160);
-      }, wait);
+      setProgress(100);
+      setTimeout(() => loader.classList.add('is-done'), 180);
     };
 
-    if (document.readyState === 'complete') {
-      finish();
-    } else {
-      window.addEventListener('load', finish, { once: true });
-      setTimeout(finish, 1500);
-    }
+    window.setTimeout(finish, durationMs);
   })();
 </script>
