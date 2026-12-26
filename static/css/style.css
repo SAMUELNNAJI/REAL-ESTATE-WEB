@@ -1170,3 +1170,9 @@ body,.info-page{background:#fff;color:var(--ink)}
   .home-icon .brand-mark-image{width:28px;height:28px}
   .full-brand-logo{width:128px}
 }
+
+@media(max-width:570px){
+  .hero-copy{top:88px}
+  .hero h1{font-size:33px}
+  .hero-copy p{font-size:11px}
+}
