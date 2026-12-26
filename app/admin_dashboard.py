@@ -23,6 +23,13 @@ from django.views.decorators.http import require_GET, require_POST
 from django.contrib import messages
 from django.contrib.auth.views import PasswordChangeView
 
+from app.emails import (
+    notify_subscribers_new_blog,
+    notify_subscribers_new_property,
+    send_buyer_chat_reminder_email,
+    send_team_credentials_email,
+    send_team_permissions_email,
+)
 from homebuyer.models import BlogPost, Property, TourChatMessage, TourChatThread
 from homebuyer.views import (
     classify_attachment,
@@ -300,6 +307,8 @@ def property_create(request):
     if request.method == 'POST' and form.is_valid():
         property_obj = form.save()
         _log_admin_action(request, property_obj, ADDITION, 'Created property from dashboard.')
+        if property_obj.status == Property.Status.AVAILABLE:
+            notify_subscribers_new_property(property_obj)
         messages.success(request, f'{property_obj.title} has been added.')
         return redirect('admin:property_list')
     return render(request, 'admin/property_form.html', {
@@ -402,6 +411,7 @@ def team_create(request):
 
 def _user_form(request, kind, user=None):
     is_team = kind == 'team'
+    previous_group_ids = set(user.groups.values_list('pk', flat=True)) if (user and is_team) else set()
     form = DashboardUserForm(request.POST or None, instance=user, manage_groups=is_team)
     if request.method == 'POST' and form.is_valid():
         account = form.save(commit=False)
@@ -413,6 +423,13 @@ def _user_form(request, kind, user=None):
             request, account, CHANGE if user else ADDITION,
             'Updated account from dashboard.' if user else 'Created account from dashboard.',
         )
+        if is_team:
+            current_groups = list(account.groups.prefetch_related('permissions').all())
+            raw_password = form.cleaned_data.get('password')
+            if user is None and raw_password:
+                send_team_credentials_email(account, raw_password, current_groups, request=request)
+            elif user is not None and set(g.pk for g in current_groups) != previous_group_ids:
+                send_team_permissions_email(account, current_groups)
         messages.success(request, f'{account.get_full_name() or account.username} has been saved.')
         return redirect('admin:team_list' if is_team else 'admin:homebuyer_list')
     return render(request, 'admin/user_form.html', {
@@ -501,6 +518,9 @@ def _group_form(request, group=None):
     if request.method == 'POST' and form.is_valid():
         group = form.save()
         _log_admin_action(request, group, ADDITION if is_new else CHANGE, 'Saved access group from dashboard.')
+        if not is_new:
+            for member in group.user_set.filter(is_active=True, is_staff=True).prefetch_related('groups__permissions'):
+                send_team_permissions_email(member, list(member.groups.all()))
         messages.success(request, f'The “{group.name}” group has been saved.')
         return redirect('admin:group_list')
     return render(request, 'admin/group_form.html', {
@@ -630,6 +650,7 @@ def chat_detail(request, pk):
                 attachment_kind=kind,
             )
             thread.save(update_fields=['updated_at'])
+            send_buyer_chat_reminder_email(thread, body, request=request)
             if is_ajax:
                 return JsonResponse({'ok': True, 'message': serialize_chat_message(msg, thread.homebuyer)})
         elif is_ajax:
@@ -683,6 +704,8 @@ def blog_create(request):
     if request.method == 'POST' and form.is_valid():
         post = form.save()
         _log_admin_action(request, post, ADDITION, 'Created blog post from dashboard.')
+        if post.published:
+            notify_subscribers_new_blog(post)
         messages.success(request, f'"{post.title}" has been published.')
         return redirect('admin:blog_list')
     return render(request, 'admin/blog_form.html', {

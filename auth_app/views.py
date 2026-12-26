@@ -133,6 +133,8 @@ def sign_up(request):
     form = SignUpForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
         user = form.save()
+        from app.emails import send_welcome_email
+        send_welcome_email(user)
         login(request, user)
         return redirect('homebuyer:dashboard')
     return render(request, 'auth_app/signup.html', {'form': form})

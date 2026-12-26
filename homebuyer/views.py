@@ -157,6 +157,8 @@ def tour_chat(request):
             if thread.status == TourChatThread.Status.CLOSED:
                 thread.status = TourChatThread.Status.OPEN
             thread.save(update_fields=['status', 'updated_at'])
+            from app.emails import send_offline_admin_chat_alert
+            send_offline_admin_chat_alert(thread, body, request=request)
             if is_ajax:
                 return JsonResponse({'ok': True, 'message': serialize_chat_message(msg, request.user)})
         elif is_ajax:

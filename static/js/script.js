@@ -363,10 +363,36 @@ document.querySelectorAll('.subscribe-form, .footer-subscribe-form').forEach(for
 });
 
 document.querySelectorAll('.contact-form').forEach(form => {
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
-    form.querySelector('.contact-form-status').textContent =
-      'This demo contact form is not connected. Your message has not been sent or saved.';
+    const status = form.querySelector('.contact-form-status');
+    const nameInput = form.querySelector('input[name="name"]') || form.querySelector('input[type="text"]');
+    const emailInput = form.querySelector('input[name="email"]') || form.querySelector('input[type="email"]');
+    const topicSelect = form.querySelector('select[name="topic"]') || form.querySelector('select');
+    const messageInput = form.querySelector('textarea[name="message"]') || form.querySelector('textarea');
+    const csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
+
+    status.textContent = 'Sending message...';
+    try {
+      const response = await fetch('/contact/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrfInput ? csrfInput.value : getCookie('csrftoken'),
+        },
+        body: JSON.stringify({
+          name: nameInput ? nameInput.value.trim() : '',
+          email: emailInput ? emailInput.value.trim() : '',
+          topic: topicSelect ? topicSelect.value : '',
+          message: messageInput ? messageInput.value.trim() : '',
+        }),
+      });
+      const data = await response.json();
+      status.textContent = data.message || 'Message sent!';
+      if (response.ok && data.ok) form.reset();
+    } catch (_) {
+      status.textContent = 'Could not send your message right now. Please try again.';
+    }
   });
 });
 

@@ -2,12 +2,14 @@ import tempfile
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group, Permission
+from django.core import mail
 from django.core.management import call_command, CommandError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from .models import BlogComment, BlogPost, Property, TourChatMessage, TourChatThread
+from .models import BlogComment, BlogPost, ContactInquiry, NewsletterSubscriber, Property, TourChatMessage, TourChatThread
 
 
 class EnsureSuperuserCommandTests(TestCase):
@@ -360,3 +362,142 @@ class TourChatAndNavTests(TestCase):
         self.assertContains(resp, 'info-header-banner blog-header-banner')
         self.assertContains(resp, 'continue-card')
         self.assertContains(resp, 'Related Story')
+
+    def test_subscribe_and_property_blog_notifications(self):
+        mail.outbox.clear()
+        sub_resp = self.client.post(
+            reverse('subscribe'),
+            {'email': 'subscriber@example.com'},
+        )
+        self.assertEqual(sub_resp.status_code, 200)
+        self.assertTrue(sub_resp.json()['ok'])
+        self.assertTrue(NewsletterSubscriber.objects.filter(email='subscriber@example.com').exists())
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('subscribed', mail.outbox[0].subject.lower())
+
+        mail.outbox.clear()
+        self.client.force_login(self.admin_user)
+        self.client.post(
+            reverse('admin:property_create'),
+            {
+                'title': 'New Villa Alert',
+                'address': '10 Oak Street',
+                'location': 'Old GRA',
+                'property_type': Property.PropertyType.HOUSE,
+                'listing_type': Property.ListingType.SALE,
+                'status': Property.Status.AVAILABLE,
+                'price': '300000000',
+                'bedrooms': 4,
+                'bathrooms': 4,
+                'area_sqm': '500',
+                'description': 'Brand new listing.',
+            },
+        )
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('New Villa Alert', mail.outbox[0].subject)
+        self.assertIn('subscriber@example.com', mail.outbox[0].bcc)
+
+        mail.outbox.clear()
+        self.client.post(
+            reverse('admin:blog_create'),
+            {
+                'title': 'New Journal Alert',
+                'category': 'LOCAL GUIDE',
+                'read_time_minutes': 5,
+                'author_name': 'Norvel Team',
+                'excerpt': 'Quick summary.',
+                'content': 'Full story.',
+                'published': True,
+            },
+        )
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('New Journal Alert', mail.outbox[0].subject)
+        self.assertIn('subscriber@example.com', mail.outbox[0].bcc)
+
+    def test_contact_form_and_signup_welcome_emails(self):
+        mail.outbox.clear()
+        contact_resp = self.client.post(
+            reverse('contact-submit'),
+            {
+                'name': 'Dapo Ade',
+                'email': 'dapo@example.com',
+                'topic': 'Buying a home',
+                'message': 'Interested in Old GRA villas.',
+            },
+        )
+        self.assertEqual(contact_resp.status_code, 200)
+        self.assertTrue(ContactInquiry.objects.filter(email='dapo@example.com').exists())
+        self.assertEqual(len(mail.outbox), 2)
+
+        mail.outbox.clear()
+        self.client.post(
+            reverse('public-signup'),
+            {
+                'full_name': 'Welcome Buyer',
+                'email': 'welcome@example.com',
+                'whatsapp_number': '08098765432',
+                'password1': 'StrongPass-992!',
+                'password2': 'StrongPass-992!',
+                'terms_accepted': True,
+            },
+        )
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('Welcome to Spers Properties', mail.outbox[0].subject)
+        self.assertEqual(mail.outbox[0].to, ['welcome@example.com'])
+
+    def test_team_credentials_permissions_and_chat_alert_emails(self):
+        view_blog = Permission.objects.get(codename='view_blogpost')
+        add_blog = Permission.objects.get(codename='add_blogpost')
+        group = Group.objects.create(name='Journal Writers')
+        group.permissions.set([view_blog])
+
+        self.client.force_login(self.admin_user)
+        mail.outbox.clear()
+        self.client.post(
+            reverse('admin:team_create'),
+            {
+                'username': 'writer@norvel.test',
+                'email': 'writer@norvel.test',
+                'first_name': 'Kemi',
+                'last_name': 'Writer',
+                'password': 'Team-Password-42!',
+                'is_active': 'on',
+                'groups': [group.pk],
+            },
+        )
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('Team-Password-42!', mail.outbox[0].body)
+        self.assertEqual(mail.outbox[0].to, ['writer@norvel.test'])
+
+        mail.outbox.clear()
+        self.client.post(
+            reverse('admin:group_update', args=[group.pk]),
+            {'name': 'Journal Writers', 'permissions': [view_blog.pk, add_blog.pk]},
+        )
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('Permissions Were Updated', mail.outbox[0].subject)
+
+        thread = TourChatThread.objects.create(
+            homebuyer=self.homebuyer,
+            property_ref=self.property,
+            property_title=self.property.title,
+        )
+        self.client.force_login(self.homebuyer)
+        mail.outbox.clear()
+        self.client.post(
+            f"{reverse('homebuyer:tour_chat')}?thread={thread.pk}",
+            {'body': 'Anyone available for a tour today?'},
+        )
+        self.assertTrue(any('Awaiting Homebuyer Chat' in m.subject for m in mail.outbox))
+
+        self.client.force_login(self.admin_user)
+        mail.outbox.clear()
+        self.client.post(
+            reverse('admin:chat_detail', args=[thread.pk]),
+            {'body': 'Yes, we can host you at 2 PM today!'},
+        )
+        self.assertTrue(any('Reminder: Reply waiting' in m.subject for m in mail.outbox))
+
+    def test_3d_loader_renders_on_frontend_pages(self):
+        resp = self.client.get('/')
+        self.assertContains(resp, 'norvel-3d-loader')

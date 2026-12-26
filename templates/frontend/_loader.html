@@ -1,0 +1,309 @@
+<style>
+  #norvel-3d-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    background:
+      radial-gradient(circle at 50% 42%, rgb(239 108 47 / 22%), transparent 46%),
+      radial-gradient(circle at 50% 100%, rgb(255 170 110 / 10%), transparent 55%),
+      #120e0c;
+    color: #f9f5f0;
+    overflow: hidden;
+    transition: opacity .55s cubic-bezier(.22, 1, .36, 1), transform .55s cubic-bezier(.22, 1, .36, 1), visibility .55s;
+  }
+  #norvel-3d-loader.is-done {
+    opacity: 0;
+    transform: scale(1.03);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* 3D Architectural Grid Floor */
+  .loader-grid-floor {
+    position: absolute;
+    left: -30%;
+    right: -30%;
+    bottom: -22%;
+    height: 62%;
+    background-image:
+      linear-gradient(to right, rgb(255 215 185 / 8%) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 215 185 / 8%) 1px, transparent 1px);
+    background-size: 48px 48px;
+    transform: perspective(780px) rotateX(72deg);
+    mask-image: radial-gradient(ellipse at 50% 35%, #000 18%, transparent 72%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 35%, #000 18%, transparent 72%);
+    pointer-events: none;
+  }
+
+  /* 3D Stage */
+  .villa-stage {
+    position: relative;
+    width: 220px;
+    height: 190px;
+    display: grid;
+    place-items: center;
+    perspective: 960px;
+  }
+  .villa-shadow {
+    position: absolute;
+    bottom: 12px;
+    width: 150px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(0 0 0 / 72%) 0%, transparent 72%);
+    filter: blur(8px);
+    animation: villa-shadow-pulse 3.6s ease-in-out infinite;
+  }
+  .villa-orbit {
+    position: relative;
+    width: 130px;
+    height: 100px;
+    transform-style: preserve-3d;
+    transform: rotateX(-22deg) rotateY(-36deg);
+    animation: villa-rotate 7.5s linear infinite;
+  }
+
+  /* 3D Boxes */
+  .box3d {
+    position: absolute;
+    transform-style: preserve-3d;
+  }
+  .face {
+    position: absolute;
+    backface-visibility: visible;
+  }
+
+  /* Ground Plinth & Pool */
+  .plinth {
+    width: 146px;
+    height: 12px;
+    left: -8px;
+    top: 76px;
+    transform: translateZ(0px);
+  }
+  .plinth .f-front { width: 146px; height: 12px; transform: translateZ(56px); background: linear-gradient(180deg, #594b42, #382e28); }
+  .plinth .f-back  { width: 146px; height: 12px; transform: rotateY(180deg) translateZ(56px); background: #2c241f; }
+  .plinth .f-right { width: 112px; height: 12px; left: 17px; transform: rotateY(90deg) translateZ(73px); background: #41352e; }
+  .plinth .f-left  { width: 112px; height: 12px; left: 17px; transform: rotateY(-90deg) translateZ(73px); background: #4b3e36; }
+  .plinth .f-top   {
+    width: 146px; height: 112px; top: -50px;
+    transform: rotateX(90deg) translateZ(56px);
+    background: linear-gradient(135deg, #6d5d53 0%, #4e4139 58%, #228f76 59%, #196b59 100%);
+    box-shadow: inset 0 0 18px rgb(255 215 180 / 18%);
+    border: 1px solid rgb(255 235 220 / 14%);
+  }
+
+  /* Ground Floor Pavilion */
+  .ground-floor {
+    width: 108px;
+    height: 40px;
+    left: 11px;
+    top: 36px;
+    transform: translateZ(-8px);
+  }
+  .ground-floor .f-front {
+    width: 108px; height: 40px; transform: translateZ(38px);
+    background:
+      linear-gradient(90deg, #dfd4ca 0 16%, rgb(255 196 122 / 86%) 16% 52%, #dfd4ca 52% 64%, rgb(255 196 122 / 86%) 64% 88%, #dfd4ca 88% 100%);
+    box-shadow: inset 0 0 18px rgb(255 175 85 / 45%);
+    border: 1px solid rgb(255 255 255 / 20%);
+  }
+  .ground-floor .f-back {
+    width: 108px; height: 40px; transform: rotateY(180deg) translateZ(38px);
+    background: #8f8278;
+  }
+  .ground-floor .f-right {
+    width: 76px; height: 40px; left: 16px; transform: rotateY(90deg) translateZ(54px);
+    background: linear-gradient(90deg, #b8aaa0 0 28%, rgb(255 188 108 / 74%) 28% 76%, #b8aaa0 76% 100%);
+  }
+  .ground-floor .f-left {
+    width: 76px; height: 40px; left: 16px; transform: rotateY(-90deg) translateZ(54px);
+    background: #c8bbb0;
+  }
+  .ground-floor .f-top {
+    width: 108px; height: 76px; top: -18px; transform: rotateX(90deg) translateZ(38px);
+    background: #efe6de;
+  }
+
+  /* Cantilevered Upper Suite */
+  .upper-floor {
+    width: 118px;
+    height: 36px;
+    left: 20px;
+    top: 0px;
+    transform: translateZ(4px);
+  }
+  .upper-floor .f-front {
+    width: 118px; height: 36px; transform: translateZ(40px);
+    background:
+      linear-gradient(90deg, #2a211c 0 10%, rgb(255 204 134 / 92%) 10% 45%, #2a211c 45% 49%, rgb(255 204 134 / 88%) 49% 88%, #2a211c 88% 100%);
+    box-shadow: inset 0 0 20px rgb(255 180 95 / 60%), 0 0 22px rgb(255 170 90 / 28%);
+    border-top: 3px solid #ef6c2f;
+  }
+  .upper-floor .f-back {
+    width: 118px; height: 36px; transform: rotateY(180deg) translateZ(40px);
+    background: #776a61;
+    border-top: 3px solid #c94514;
+  }
+  .upper-floor .f-right {
+    width: 80px; height: 36px; left: 19px; transform: rotateY(90deg) translateZ(59px);
+    background: linear-gradient(90deg, #2a211c 0 18%, rgb(255 196 122 / 80%) 18% 82%, #2a211c 82% 100%);
+    border-top: 3px solid #ef6c2f;
+  }
+  .upper-floor .f-left {
+    width: 80px; height: 36px; left: 19px; transform: rotateY(-90deg) translateZ(59px);
+    background: #9f9187;
+    border-top: 3px solid #ef6c2f;
+  }
+  .upper-floor .f-top {
+    width: 124px; height: 86px; left: -3px; top: -25px;
+    transform: rotateX(90deg) translateZ(43px);
+    background: linear-gradient(135deg, #f5ede6, #d9ccc1);
+    box-shadow: 0 0 24px rgb(239 108 47 / 22%);
+  }
+
+  /* Copy & Progress */
+  .loader-brand {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+  }
+  .loader-brand h2 {
+    margin: 0;
+    font: 600 26px/1.15 "Playfair Display", Georgia, serif;
+    letter-spacing: .4px;
+    color: #fff;
+  }
+  .loader-brand h2 i { font-style: italic; color: #ff9f68; }
+  .loader-brand p {
+    margin: 7px 0 0;
+    font: 600 12px "Manrope", sans-serif;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #bfb3aa;
+  }
+  .loader-progress-wrap {
+    position: relative;
+    z-index: 2;
+    width: min(260px, 76vw);
+  }
+  .loader-track {
+    height: 4px;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 12%);
+    overflow: hidden;
+  }
+  .loader-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #ff9a59, #ef6c2f);
+    transition: width .12s ease-out;
+  }
+  .loader-pct {
+    margin-top: 10px;
+    text-align: center;
+    font: 700 12px "Manrope", sans-serif;
+    letter-spacing: 1px;
+    color: #ffab78;
+  }
+
+  @keyframes villa-rotate {
+    0%   { transform: rotateX(-20deg) rotateY(0deg) translateY(0px); }
+    50%  { transform: rotateX(-22deg) rotateY(180deg) translateY(-5px); }
+    100% { transform: rotateX(-20deg) rotateY(360deg) translateY(0px); }
+  }
+  @keyframes villa-shadow-pulse {
+    0%, 100% { transform: scale(1); opacity: .75; }
+    50% { transform: scale(.92); opacity: .55; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .villa-orbit, .villa-shadow { animation: none; }
+  }
+</style>
+
+<div id="norvel-3d-loader" role="status" aria-live="polite" aria-label="Loading Norvel Estates">
+  <div class="loader-grid-floor" aria-hidden="true"></div>
+  <div class="villa-stage" aria-hidden="true">
+    <div class="villa-shadow"></div>
+    <div class="villa-orbit">
+      <div class="box3d plinth">
+        <div class="face f-front"></div>
+        <div class="face f-back"></div>
+        <div class="face f-left"></div>
+        <div class="face f-right"></div>
+        <div class="face f-top"></div>
+      </div>
+      <div class="box3d ground-floor">
+        <div class="face f-front"></div>
+        <div class="face f-back"></div>
+        <div class="face f-left"></div>
+        <div class="face f-right"></div>
+        <div class="face f-top"></div>
+      </div>
+      <div class="box3d upper-floor">
+        <div class="face f-front"></div>
+        <div class="face f-back"></div>
+        <div class="face f-left"></div>
+        <div class="face f-right"></div>
+        <div class="face f-top"></div>
+      </div>
+    </div>
+  </div>
+  <div class="loader-brand">
+    <h2>Norvel <i>Estates</i></h2>
+    <p>Curating Private Residences</p>
+  </div>
+  <div class="loader-progress-wrap">
+    <div class="loader-track"><div class="loader-fill" id="norvel-loader-fill"></div></div>
+    <div class="loader-pct" id="norvel-loader-pct">0%</div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const loader = document.getElementById('norvel-3d-loader');
+    const fill = document.getElementById('norvel-loader-fill');
+    const pct = document.getElementById('norvel-loader-pct');
+    if (!loader || !fill || !pct) return;
+
+    let progress = 12;
+    let dismissed = false;
+    const startedAt = performance.now();
+
+    const setProgress = (value) => {
+      progress = Math.min(100, Math.max(progress, Math.round(value)));
+      fill.style.width = `${progress}%`;
+      pct.textContent = `${progress}%`;
+    };
+    setProgress(18);
+
+    const tick = setInterval(() => {
+      if (progress < 88) setProgress(progress + Math.random() * 14 + 4);
+    }, 90);
+
+    const finish = () => {
+      if (dismissed) return;
+      dismissed = true;
+      clearInterval(tick);
+      const elapsed = performance.now() - startedAt;
+      const wait = Math.max(0, 420 - elapsed);
+      setTimeout(() => {
+        setProgress(100);
+        setTimeout(() => loader.classList.add('is-done'), 160);
+      }, wait);
+    };
+
+    if (document.readyState === 'complete') {
+      finish();
+    } else {
+      window.addEventListener('load', finish, { once: true });
+      setTimeout(finish, 1500);
+    }
+  })();
+</script>
