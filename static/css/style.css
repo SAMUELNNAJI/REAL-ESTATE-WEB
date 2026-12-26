@@ -686,7 +686,7 @@ body.site-loaded .info-page .info-header-banner.blog-detail-banner .hero-copy{po
   .nav:before{width:185px}
 }
 @media(max-width:570px){
-  .nav:before{width:120px}
+  .nav:before{width:160px}
 }
 
 .contact .sign-in{display:inline-flex;align-items:center;gap:7px}
