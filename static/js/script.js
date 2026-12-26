@@ -568,7 +568,7 @@ if (authModal) {
       return;
     }
     if (event.key !== 'Tab') return;
-    const focusable = [...authModal.querySelectorAll('a[href], button:not(:disabled)')];
+    const focusable = [...authModal.querySelectorAll('a[href], button:not(:disabled):not([tabindex="-1"])')];
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
     if (event.shiftKey && document.activeElement === first) {
