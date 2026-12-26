@@ -339,7 +339,7 @@ Woji suits: buyers who want new construction and modern finishes; families who p
 
 The question we always ask is: what will your day look like in three years' time? If the answer involves a school run, working from home, and entertaining at weekends — the character of the neighbourhood matters as much as the price. If you need fast access to the central business district or the airport, the road routes from each area are very different.
 
-If you would like to visit all three neighbourhoods on the same day and talk through the specifics of your situation with a local agent, that is exactly what we are here for. Contact us and we will put together a shortlist.
+If you would like to visit all three neighbourhoods on the same day and talk through the specifics of your situation with a Spers agent, that is exactly what we are here for. Contact us and we will put together a shortlist.
 """.strip(),
     },
     {
