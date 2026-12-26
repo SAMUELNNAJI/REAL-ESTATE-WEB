@@ -37,11 +37,12 @@
         font: 16px/1.55 "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       }
       a { color: inherit; text-decoration: none; }
-      .shell { max-width: 1260px; margin: 0 auto; padding: 22px 24px 38px; }
+      .shell { width: 100%; max-width: 1260px; min-width: 0; margin: 0 auto; padding: 22px 24px 38px; }
 
       /* Topbar */
       .topbar {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 16px;
@@ -49,6 +50,7 @@
       }
       .brand {
         display: inline-flex;
+        min-width: 0;
         align-items: center;
         gap: 12px;
         color: var(--text-light);
@@ -96,6 +98,7 @@
         gap: 22px;
         align-items: stretch;
       }
+      .layout > * { min-width: 0; }
 
       /* Property Showcase Card */
       .property-card {
@@ -179,6 +182,7 @@
         text-transform: uppercase;
       }
       .property-body h1 {
+        overflow-wrap: anywhere;
         margin: 0 0 6px;
         font: 600 26px/1.2 "Playfair Display", Georgia, serif;
         color: #fff;
@@ -298,6 +302,7 @@
       }
       .msg {
         max-width: 76%;
+        overflow-wrap: anywhere;
         padding: 14px 18px;
         border-radius: 18px;
         font-size: 15px;
@@ -488,10 +493,11 @@
         }
         .nav-actions {
           display: grid;
-          grid-template-columns: 1fr 1fr;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 8px;
         }
         .nav-pill {
+          min-width: 0;
           justify-content: center;
           min-height: 38px;
           padding: 0 12px;
