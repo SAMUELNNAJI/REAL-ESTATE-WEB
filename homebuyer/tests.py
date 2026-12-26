@@ -511,3 +511,14 @@ class TourChatAndNavTests(TestCase):
     def test_3d_loader_renders_on_frontend_pages(self):
         resp = self.client.get('/')
         self.assertContains(resp, 'norvel-3d-loader')
+
+    def test_seed_content_command_is_idempotent(self):
+        call_command('seed_content')
+        first_props = Property.objects.count()
+        first_blogs = BlogPost.objects.count()
+        self.assertGreaterEqual(first_props, 5)
+        self.assertGreaterEqual(first_blogs, 3)
+
+        call_command('seed_content')
+        self.assertEqual(Property.objects.count(), first_props)
+        self.assertEqual(BlogPost.objects.count(), first_blogs)
