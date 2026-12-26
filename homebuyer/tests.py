@@ -237,6 +237,18 @@ class TourChatAndNavTests(TestCase):
         self.assertContains(admin_resp, '<span>Dashboard</span>')
         self.assertContains(admin_resp, f'href="{reverse("admin:index")}"')
 
+    def test_guest_property_actions_render_signin_signup_prompt(self):
+        home_response = self.client.get('/')
+        self.assertContains(home_response, 'data-authenticated="false"')
+        self.assertContains(home_response, 'data-auth-signup')
+        self.assertContains(home_response, 'data-auth-signin')
+        self.assertContains(home_response, 'class="book-tour-link"')
+        self.assertContains(home_response, 'data-book-tour')
+
+        properties_response = self.client.get('/properties.html')
+        self.assertContains(properties_response, 'data-auth-modal')
+        self.assertContains(properties_response, 'data-authenticated="false"')
+
     def test_ajax_chat_uploads_for_images_videos_and_documents(self):
         with tempfile.TemporaryDirectory() as media_dir:
             with override_settings(MEDIA_ROOT=media_dir):

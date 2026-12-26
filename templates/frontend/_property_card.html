@@ -2,7 +2,7 @@
 <article class="home-card" data-category="{% if property.property_type == 'house' %}villas{% elif property.property_type == 'apartment' %}penthouses{% elif property.property_type == 'commercial' %}modern{% else %}estates{% endif %}">
   <div class="home-photo {% if not property.image %}{% cycle 'home-one' 'home-two' 'home-three' 'home-four' 'home-five' 'home-six' %}{% endif %}"{% if property.image %} style="background-image: url('{{ property.image.url }}');"{% endif %}>
     <b><svg class="ui-icon icon-sparkle" aria-hidden="true" focusable="false"><use href="icons.svg#sparkle"></use></svg> {% if property.featured %}Featured{% else %}{{ property.get_status_display }}{% endif %}</b>
-    <form class="property-save-form" method="post" action="{% url 'homebuyer:toggle_saved_property' property.pk %}">
+    <form class="property-save-form" method="post" action="{% url 'homebuyer:toggle_saved_property' property.pk %}" data-property-id="{{ property.pk }}">
       {% csrf_token %}
       <input type="hidden" name="saved" value="{% if property.pk in saved_property_ids %}true{% else %}false{% endif %}" />
       <input type="hidden" name="return_to" value="{{ request.get_full_path }}" />
@@ -20,7 +20,7 @@
     </div>
     <footer>
       <strong>₦{{ property.price|floatformat:0|intcomma }}{% if property.listing_type == 'rent' %}<small>/yr</small>{% endif %}</strong>
-      <a href="{% url 'homebuyer:tour_chat' %}?property={{ property.title|urlencode }}&location={{ property.location|urlencode }}&price=%E2%82%A6{{ property.price|floatformat:0|urlencode }}">Book a tour <b><svg class="ui-icon icon-arrow-up-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-up-right"></use></svg></b></a>
+      <a class="book-tour-link" href="{% url 'homebuyer:tour_chat' %}?property={{ property.title|urlencode }}&location={{ property.location|urlencode }}&price=%E2%82%A6{{ property.price|floatformat:0|urlencode }}">Book a tour <b><svg class="ui-icon icon-arrow-up-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-up-right"></use></svg></b></a>
     </footer>
   </div>
 </article>

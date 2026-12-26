@@ -28,6 +28,23 @@ class AuthenticationTests(TestCase):
         self.assertEqual(user.first_name, 'Taylor')
         self.assertTrue(self.client.session.get('_auth_user_id'))
 
+    def test_signup_returns_to_safe_next_url(self):
+        next_url = '/properties.html?resume_save=12'
+        response = self.client.post(
+            f"{reverse('auth_app:signup')}?next={next_url}",
+            {
+                'full_name': 'Taylor Buyer',
+                'email': 'taylor-next@example.com',
+                'password1': 'Correct-Horse-Battery-42!',
+                'password2': 'Correct-Horse-Battery-42!',
+                'terms_accepted': 'on',
+                'next': next_url,
+            },
+        )
+
+        self.assertRedirects(response, next_url)
+        self.assertTrue(self.client.session.get('_auth_user_id'))
+
     def test_signup_rejects_mismatched_passwords(self):
         response = self.client.post(
             reverse('auth_app:signup'),

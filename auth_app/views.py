@@ -13,6 +13,7 @@ from django.contrib.auth.views import (
 from django.core.exceptions import ValidationError
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
 
 
 class SignInForm(AuthenticationForm):
@@ -136,6 +137,13 @@ def sign_up(request):
         from app.emails import send_welcome_email
         send_welcome_email(user)
         login(request, user)
+        next_url = request.POST.get('next') or request.GET.get('next', '')
+        if url_has_allowed_host_and_scheme(
+            next_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            return redirect(next_url)
         return redirect('homebuyer:dashboard')
     return render(request, 'auth_app/signup.html', {'form': form})
 

@@ -513,6 +513,77 @@ if (propertyFilters.length && propertyGrid) {
 
 const propertySaveForms = document.querySelectorAll('.property-save-form');
 const savedCount = document.querySelector('[data-saved-count]');
+const authModal = document.querySelector('[data-auth-modal]');
+let authModalReturnFocus = null;
+const closeAuthModal = () => {
+  if (!authModal || authModal.hidden) return;
+  authModal.hidden = true;
+  authModal.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('auth-prompt-open');
+  authModalReturnFocus && authModalReturnFocus.focus();
+};
+const openAuthModal = (action, targetUrl, propertyId = '') => {
+  if (!authModal) return false;
+  const nextUrl = new URL(targetUrl || window.location.href, window.location.href);
+  if (nextUrl.origin !== window.location.origin) {
+    nextUrl.href = window.location.href;
+  }
+  if (action === 'save' && propertyId) {
+    nextUrl.searchParams.set('resume_save', propertyId);
+  }
+  const next = `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`;
+  [authModal.querySelector('[data-auth-signin]'), authModal.querySelector('[data-auth-signup]')].forEach(link => {
+    const destination = new URL(
+      link.hasAttribute('data-auth-signin') ? authModal.dataset.signinUrl : authModal.dataset.signupUrl,
+      window.location.origin,
+    );
+    destination.searchParams.set('next', next);
+    link.href = destination.toString();
+  });
+
+  const isTour = action === 'tour';
+  authModal.querySelector('[data-auth-modal-title]').textContent = isTour
+    ? 'Your private viewing starts here.'
+    : 'Keep your favourite homes close.';
+  authModal.querySelector('[data-auth-modal-description]').textContent = isTour
+    ? 'Sign in or create a free account to chat with our team and arrange a private viewing.'
+    : 'Sign in or create a free account to save properties, plan viewings and pick up right where you left off.';
+  authModalReturnFocus = document.activeElement;
+  authModal.hidden = false;
+  authModal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('auth-prompt-open');
+  authModal.querySelector('[data-auth-close]').focus();
+  return true;
+};
+if (authModal) {
+  authModal.addEventListener('click', event => {
+    if (event.target === authModal || event.target.closest('[data-auth-dismiss]')) {
+      closeAuthModal();
+    }
+  });
+  authModal.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeAuthModal();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = [...authModal.querySelectorAll('a[href], button:not(:disabled)')];
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+  authModal.querySelectorAll('[data-auth-dismiss]').forEach(button => {
+    button.addEventListener('click', closeAuthModal);
+  });
+}
+const isGuest = authModal && authModal.dataset.authenticated !== 'true';
 const updateSavedCount = () => {
   if (savedCount) {
     savedCount.textContent = String(document.querySelectorAll('.property-save[aria-pressed="true"]').length);
@@ -523,6 +594,7 @@ propertySaveForms.forEach(form => {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const button = form.querySelector('.property-save');
+    if (isGuest && openAuthModal('save', window.location.href, form.dataset.propertyId)) return;
     const saved = button.getAttribute('aria-pressed') !== 'true';
     const savedInput = form.querySelector('[name="saved"]');
     const propertyName = button.closest('.home-card').querySelector('.home-details h3').textContent.trim();
@@ -538,7 +610,9 @@ propertySaveForms.forEach(form => {
       });
       const result = await response.json();
       if (response.status === 401 && result.login_url) {
-        window.location.assign(result.login_url);
+        if (!openAuthModal('save', window.location.href, form.dataset.propertyId)) {
+          window.location.assign(result.login_url);
+        }
         return;
       }
       if (!response.ok || !result.ok) {
@@ -569,6 +643,29 @@ propertySaveForms.forEach(form => {
     }
   });
 });
+document.querySelectorAll('.book-tour-link').forEach(link => {
+  link.addEventListener('click', event => {
+    if (isGuest && openAuthModal('tour', link.href)) event.preventDefault();
+  });
+});
+document.querySelectorAll('[data-book-tour]').forEach(button => {
+  button.addEventListener('click', () => {
+    if (isGuest && openAuthModal('tour', button.dataset.tourUrl)) return;
+    window.location.assign(button.dataset.tourUrl);
+  });
+});
+const resumeSaveId = new URLSearchParams(window.location.search).get('resume_save');
+if (resumeSaveId && authModal?.dataset.authenticated === 'true') {
+  const resumeSaveForm = [...propertySaveForms].find(form => form.dataset.propertyId === resumeSaveId);
+  if (resumeSaveForm) {
+    const pageUrl = new URL(window.location.href);
+    pageUrl.searchParams.delete('resume_save');
+    window.history.replaceState(window.history.state, '', pageUrl);
+    if (resumeSaveForm.querySelector('[name="saved"]').value !== 'true') {
+      resumeSaveForm.requestSubmit();
+    }
+  }
+}
 
 const blogGrid = document.querySelector('.blog-grid');
 const blogPagination = document.querySelector('.blog-pagination');

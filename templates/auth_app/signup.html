@@ -53,6 +53,7 @@
         <p class="auth-form-intro">Set up your details to get started.</p>
         <form class="auth-form" method="post" id="signup-form">
           {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
           <label for="{{ form.full_name.id_for_label }}">Full name{{ form.full_name }}</label>
           {% for error in form.full_name.errors %}<p class="auth-form-status" role="alert">{{ error }}</p>{% endfor %}
           <label for="{{ form.email.id_for_label }}">Email address{{ form.email }}</label>
