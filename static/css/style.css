@@ -687,6 +687,7 @@ body.site-loaded .info-page .info-header-banner.blog-detail-banner .hero-copy{po
 }
 @media(max-width:570px){
   .nav:before{width:160px}
+  .brand{position:relative;top:3px}
 }
 
 .contact .sign-in{display:inline-flex;align-items:center;gap:7px}
@@ -1172,7 +1173,7 @@ body,.info-page{background:#fff;color:var(--ink)}
 }
 
 @media(max-width:570px){
-  .hero-copy{top:88px}
+  .hero-copy{top:140px}
   .hero h1{font-size:33px}
   .hero-copy p{font-size:11px}
 }
