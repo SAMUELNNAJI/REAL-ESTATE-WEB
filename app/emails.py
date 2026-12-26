@@ -1,4 +1,5 @@
 from datetime import timedelta
+import threading
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -8,6 +9,24 @@ from django.utils import timezone
 
 from auth_app.models import UserProfile
 from homebuyer.models import NewsletterSubscriber
+
+
+def _dispatch_email(fn, *args, **kwargs):
+    """Send SMTP emails asynchronously in production so requests never 502/timeout."""
+    backend = getattr(settings, 'EMAIL_BACKEND', '')
+    if 'locmem' in backend or 'console' in backend or 'dummy' in backend:
+        fn(*args, **kwargs)
+    else:
+        threading.Thread(target=fn, args=args, kwargs=kwargs, daemon=True).start()
+
+
+def _send_mail_async(subject, body, from_email, recipient_list):
+    _dispatch_email(send_mail, subject, body, from_email, recipient_list, fail_silently=True)
+
+
+def _send_bcc_async(subject, body, from_email, bcc):
+    msg = EmailMultiAlternatives(subject, body, from_email, bcc=bcc)
+    _dispatch_email(msg.send, fail_silently=True)
 
 
 def _from_email():
@@ -48,7 +67,7 @@ def send_welcome_email(user):
         'You can browse curated homes, book private tours, and chat directly with our advisors.\n\n'
         'Warm regards,\nSpers Properties'
     )
-    send_mail(subject, body, _from_email(), [user.email], fail_silently=True)
+    _send_mail_async(subject, body, _from_email(), [user.email])
 
 
 def send_subscription_confirmation(subscriber):
@@ -58,7 +77,7 @@ def send_subscription_confirmation(subscriber):
         'You will receive email updates whenever we publish new properties and local journal stories.\n\n'
         'Warm regards,\nSpers Properties'
     )
-    send_mail(subject, body, _from_email(), [subscriber.email], fail_silently=True)
+    _send_mail_async(subject, body, _from_email(), [subscriber.email])
 
 
 def notify_subscribers_new_property(property_obj):
@@ -77,8 +96,7 @@ def notify_subscribers_new_property(property_obj):
         f'{property_obj.description}\n\n'
         'Visit Spers Properties to view details and book a tour.'
     )
-    msg = EmailMultiAlternatives(subject, body, _from_email(), bcc=emails)
-    msg.send(fail_silently=True)
+    _send_bcc_async(subject, body, _from_email(), emails)
 
 
 def notify_subscribers_new_blog(post):
@@ -94,8 +112,7 @@ def notify_subscribers_new_blog(post):
         f'{post.excerpt}\n\n'
         'Read the full story on Spers Properties.'
     )
-    msg = EmailMultiAlternatives(subject, body, _from_email(), bcc=emails)
-    msg.send(fail_silently=True)
+    _send_bcc_async(subject, body, _from_email(), emails)
 
 
 def send_contact_inquiry_emails(inquiry):
@@ -107,7 +124,7 @@ def send_contact_inquiry_emails(inquiry):
             f'Topic: {inquiry.topic}\n'
             f'Message:\n{inquiry.message}\n'
         )
-        send_mail(admin_subject, admin_body, _from_email(), recipients, fail_silently=True)
+        _send_mail_async(admin_subject, admin_body, _from_email(), recipients)
 
     if inquiry.email:
         user_subject = 'We received your message — Spers Properties'
@@ -117,7 +134,7 @@ def send_contact_inquiry_emails(inquiry):
             'A local advisor will review your message and get back to you shortly.\n\n'
             'Warm regards,\nSpers Properties'
         )
-        send_mail(user_subject, user_body, _from_email(), [inquiry.email], fail_silently=True)
+        _send_mail_async(user_subject, user_body, _from_email(), [inquiry.email])
 
 
 def send_team_credentials_email(user, raw_password, groups, request=None):
@@ -138,7 +155,7 @@ def send_team_credentials_email(user, raw_password, groups, request=None):
         'Please sign in and update your password from your account settings.\n\n'
         'Spers Properties'
     )
-    send_mail(subject, body, _from_email(), [user.email], fail_silently=True)
+    _send_mail_async(subject, body, _from_email(), [user.email])
 
 
 def send_team_permissions_email(user, groups):
@@ -156,7 +173,7 @@ def send_team_permissions_email(user, groups):
         'Sign in to your dashboard to use your updated access.\n\n'
         'Spers Properties'
     )
-    send_mail(subject, body, _from_email(), [user.email], fail_silently=True)
+    _send_mail_async(subject, body, _from_email(), [user.email])
 
 
 def send_buyer_chat_reminder_email(thread, message_body, request=None):
@@ -177,7 +194,7 @@ def send_buyer_chat_reminder_email(thread, message_body, request=None):
         f'Open your tour chat to reply: {chat_url}\n\n'
         'Spers Properties'
     )
-    send_mail(subject, body, _from_email(), [buyer.email], fail_silently=True)
+    _send_mail_async(subject, body, _from_email(), [buyer.email])
     thread.last_buyer_reminder_at = now
     thread.save(update_fields=['last_buyer_reminder_at'])
 
@@ -202,6 +219,6 @@ def send_offline_admin_chat_alert(thread, message_body, request=None):
         f'Message: "{preview}"\n\n'
         f'Reply in the admin dashboard: {chat_url}\n'
     )
-    send_mail(subject, body, _from_email(), recipients, fail_silently=True)
+    _send_mail_async(subject, body, _from_email(), recipients)
     thread.last_admin_alert_at = now
     thread.save(update_fields=['last_admin_alert_at'])
