@@ -100,16 +100,15 @@ def dashboard(request):
 
 @login_required
 def saved_properties(request):
+    saved_property_list = SavedProperty.objects.filter(user=request.user).select_related('property_ref')
     return render(
         request,
         'homebuyer/saved_properties.html',
         {
-            'saved_properties': SavedProperty.objects.filter(user=request.user)
-            .select_related('property_ref'),
-            'saved_property_ids': set(
-                SavedProperty.objects.filter(user=request.user)
-                .values_list('property_ref_id', flat=True)
-            ),
+            'saved_properties': saved_property_list,
+            'saved_property_ids': {
+                saved.property_ref_id for saved in saved_property_list
+            },
         },
     )
 
