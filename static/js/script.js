@@ -84,6 +84,163 @@ if (categoryList && categoryButtons.length === 2) {
   updateCategoryControls();
 }
 
+const categoryPreviewSection = document.querySelector('.lifestyle');
+if (
+  categoryList &&
+  categoryPreviewSection &&
+  'IntersectionObserver' in window &&
+  !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+) {
+  const previews = [
+    {
+      category: categoryList.querySelector('.category-house .category-image'),
+      source: 'https://cdn.coverr.co/videos/coverr-villa-with-a-swimming-pool-6618/720p.mp4',
+      title: 'House',
+    },
+    {
+      category: categoryList.querySelector('.category-apartment .category-image'),
+      source: 'https://cdn.coverr.co/videos/coverr-colorful-apartment-block-3665/720p.mp4',
+      title: 'Apartment',
+    },
+    {
+      category: categoryList.querySelector('.category-land .category-image'),
+      source: 'https://cdn.coverr.co/videos/coverr-premium-grass-dune-7865/720p.mp4',
+      title: 'Land',
+      scrollIntoView: true,
+    },
+    {
+      category: categoryList.querySelector('.category-commercial .category-image'),
+      source: 'https://cdn.coverr.co/videos/coverr-office-building-1731/720p.mp4',
+      title: 'Commercial',
+      scrollIntoView: true,
+      scrollToHomes: true,
+    },
+  ].filter(preview => preview.category);
+
+  if (previews.length) {
+    const startDelay = 5000;
+    const previewDuration = 10000;
+    let sectionInView = false;
+    let interrupted = false;
+    let previewIndex = 0;
+    let startTimer = null;
+    let playbackTimer = null;
+    let activeVideo = null;
+
+    const clearPreview = () => {
+      window.clearTimeout(startTimer);
+      window.clearTimeout(playbackTimer);
+      startTimer = null;
+      playbackTimer = null;
+
+      previews.forEach(({ category }) => {
+        const video = category.querySelector('video');
+        if (!video) return;
+        video.pause();
+        video.remove();
+        category.classList.remove('is-playing');
+      });
+      activeVideo = null;
+      previewIndex = 0;
+    };
+
+    const playNextPreview = () => {
+      if (!sectionInView || interrupted || previewIndex >= previews.length) return;
+      const preview = previews[previewIndex];
+      const video = document.createElement('video');
+      video.className = 'category-preview-video';
+      video.src = preview.source;
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = 'none';
+      video.setAttribute('aria-hidden', 'true');
+      video.tabIndex = -1;
+      preview.category.append(video);
+      activeVideo = { category: preview.category, video };
+
+      if (preview.scrollIntoView) {
+        const listRect = categoryList.getBoundingClientRect();
+        const categoryRect = preview.category.closest('.property-category').getBoundingClientRect();
+        categoryList.scrollTo({
+          left: categoryList.scrollLeft + categoryRect.left - listRect.left,
+          behavior: 'smooth',
+        });
+      }
+
+      video.play().then(() => {
+        if (!sectionInView || interrupted || activeVideo?.video !== video) {
+          video.pause();
+          return;
+        }
+        preview.category.classList.add('is-playing');
+        playbackTimer = window.setTimeout(() => {
+          preview.category.classList.remove('is-playing');
+          video.pause();
+          video.remove();
+          activeVideo = null;
+          playbackTimer = null;
+          previewIndex += 1;
+          if (preview.scrollToHomes) {
+            document.querySelector('#featured-listings')?.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start',
+            });
+            return;
+          }
+          playNextPreview();
+        }, previewDuration);
+      }).catch(error => {
+        if (activeVideo?.video !== video) return;
+        console.warn(`Could not play the ${preview.title} category preview.`, error);
+        preview.category.classList.remove('is-playing');
+        video.remove();
+        activeVideo = null;
+        previewIndex += 1;
+        playNextPreview();
+      });
+    };
+
+    const schedulePreview = () => {
+      if (!sectionInView || interrupted || startTimer !== null || activeVideo) return;
+      startTimer = window.setTimeout(() => {
+        startTimer = null;
+        playNextPreview();
+      }, startDelay);
+    };
+
+    const stopForManualInteraction = () => {
+      interrupted = true;
+      clearPreview();
+    };
+
+    categoryButtons.forEach(button => button.addEventListener('click', stopForManualInteraction));
+    categoryList.addEventListener('pointerdown', stopForManualInteraction);
+    categoryList.addEventListener('keydown', stopForManualInteraction);
+    categoryList.addEventListener('wheel', stopForManualInteraction, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        sectionInView = false;
+        clearPreview();
+      } else {
+        const sectionRect = categoryPreviewSection.getBoundingClientRect();
+        if (sectionRect.bottom <= 0 || sectionRect.top >= window.innerHeight) return;
+        sectionInView = true;
+        schedulePreview();
+      }
+    });
+
+    new IntersectionObserver(([entry]) => {
+      sectionInView = entry.isIntersecting;
+      if (sectionInView) {
+        schedulePreview();
+      } else {
+        clearPreview();
+      }
+    }, { threshold: .18 }).observe(categoryPreviewSection);
+  }
+}
+
 const listingGrid = document.querySelector('.listing-grid');
 if (listingGrid && 'IntersectionObserver' in window) {
   listingGrid.classList.add('reveal-pending');

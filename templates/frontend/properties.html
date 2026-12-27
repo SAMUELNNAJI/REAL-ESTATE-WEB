@@ -57,12 +57,22 @@
           </label>
           <p class="properties-count" aria-live="polite">Showing <b data-range-start>1</b>–<b data-range-end>4</b> of <b data-visible-count>6</b> <span data-home-label>homes</span> · <b data-saved-count>0</b> saved</p>
         </div>
-        <p class="properties-empty" {% if properties %}hidden{% endif %}>
-          {% if search_had_no_results and suggested_properties %}No exact matches{% if suggestion_location %} in {{ suggestion_location }}{% endif %}. Here are some homes you may like.
-          {% elif search_had_no_results %}No exact matches{% if suggestion_location %} in {{ suggestion_location }}{% endif %}. Try another search or check back later.
-          {% elif has_property_search %}No homes match your search. Try another area or filter.
-          {% else %}No properties are listed yet.{% endif %}
-        </p>
+        <div class="properties-empty search-empty-card" role="status" {% if properties %}hidden{% endif %}>
+          <span class="search-empty-icon" aria-hidden="true"><svg class="ui-icon icon-search" aria-hidden="true" focusable="false"><use href="icons.svg#search"></use></svg></span>
+          <div class="search-empty-copy">
+            <p class="search-empty-label">Search results</p>
+            {% if search_had_no_results %}
+              <h3>No exact matches{% if suggestion_location %} in {{ suggestion_location }}{% endif %}.</h3>
+              {% if suggested_properties %}<p>Here are some homes you may like.</p>{% else %}<p>Try another search or check back later.</p>{% endif %}
+            {% elif has_property_search %}
+              <h3>No homes match your search.</h3>
+              <p>Try another area or filter.</p>
+            {% else %}
+              <h3>No properties are listed yet.</h3>
+              <p>Please check back later as new homes become available.</p>
+            {% endif %}
+          </div>
+        </div>
         <div class="listing-grid property-grid">
           {% for property in properties %}
             {% include "frontend/_property_card.html" with property=property %}
