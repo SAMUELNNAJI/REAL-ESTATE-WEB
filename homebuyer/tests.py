@@ -174,6 +174,8 @@ class TourChatAndNavTests(TestCase):
         saved_response = self.client.get(reverse('homebuyer:saved_properties'))
         self.assertContains(saved_response, self.property.title)
         self.assertContains(saved_response, 'aria-pressed="true"')
+        self.assertContains(saved_response, 'class="topbar"', html=False)
+        self.assertContains(saved_response, 'Client Portal / Saved Homes')
 
         other_buyer = get_user_model().objects.create_user(
             username='other-buyer@example.com',
@@ -408,6 +410,8 @@ class TourChatAndNavTests(TestCase):
         self.assertContains(resp, reverse('admin:property_update', args=[self.property.pk]))
 
     def test_signup_whatsapp_number_visible_to_admin(self):
+        signup_page = self.client.get(reverse('public-signup'))
+        self.assertContains(signup_page, 'WhatsApp number', count=1)
         signup_resp = self.client.post(
             reverse('public-signup'),
             {

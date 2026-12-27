@@ -14,12 +14,60 @@
     <link rel="stylesheet" href="/page-loader.css">
     <script src="/page-loader.js" defer></script>
     <style>
-      .saved-page-header { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:24px 7.5%; background:#fff; border-bottom:1px solid #eee; }
-      .saved-page-header .brand { color:#171310; }
-      .saved-page-actions { display:flex; align-items:center; gap:12px; }
-      .saved-page-actions a { padding:11px 16px; border-radius:24px; font-size:13px; font-weight:700; }
-      .saved-page-actions .dashboard-link { border:1px solid #e8e5e2; }
-      .saved-page-actions .browse-link { background:#171310; color:#fff; }
+      :root {
+        --bg:#faf6f2; --sidebar-bg:#171310; --sidebar-surface:rgb(255 255 255 / 6%);
+        --sidebar-border:rgb(255 255 255 / 10%); --surface:#fff; --text:#1b1613;
+        --muted:#6b5e57; --line:rgb(88 62 46 / 12%); --accent:#ef6c2f;
+        --accent-deep:#c94514;
+      }
+      * { box-sizing:border-box; }
+      body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 "DM Sans",-apple-system,BlinkMacSystemFont,sans-serif; }
+      a { color:inherit; text-decoration:none; }
+      button { font:inherit; color:inherit; }
+      svg { display:block; }
+      .workspace { min-height:100vh; min-width:0; }
+      .sidebar {
+        position:fixed; z-index:30; inset:0 auto 0 0; display:flex; width:276px;
+        flex-direction:column; padding:26px 18px 20px;
+        background:linear-gradient(180deg,#1b1613 0%,#120f0d 100%); color:#f7f2ed;
+        border-right:1px solid var(--sidebar-border); transition:transform .24s ease;
+      }
+      .brand { display:flex; align-items:center; gap:12px; padding:0 8px; font:800 20px/1.2 "Manrope",sans-serif; letter-spacing:-.4px; }
+      .brand-mark { display:grid; width:38px; height:38px; place-items:center; border-radius:11px; }
+      .brand-mark img { width:38px; height:38px; object-fit:contain; }
+      .brand em { font-style:normal; color:#b7aba2; font-weight:500; margin-left:4px; }
+      .sidebar-label { margin:34px 10px 12px; color:#978a81; font:700 11px "Manrope",sans-serif; letter-spacing:1.3px; text-transform:uppercase; }
+      .side-nav { display:grid; gap:6px; }
+      .side-link { display:flex; min-height:46px; align-items:center; justify-content:space-between; gap:12px; padding:0 14px; border-radius:12px; color:#cfc4bc; font-size:15px; font-weight:600; border:1px solid transparent; }
+      .side-link-left { display:flex; align-items:center; gap:12px; }
+      .side-link svg { width:18px; height:18px; flex:none; }
+      .side-link.is-active { background:linear-gradient(105deg,rgb(239 108 47 / 24%),rgb(239 108 47 / 8%)); border-color:rgb(239 108 47 / 32%); color:#ffab78; font-weight:700; box-shadow:inset 3px 0 var(--accent); }
+      .sidebar-bottom { margin-top:auto; }
+      .site-card { display:flex; align-items:center; gap:12px; margin:18px 0; padding:12px; border-radius:14px; background:var(--sidebar-surface); border:1px solid var(--sidebar-border); }
+      .site-card-icon { display:grid; width:36px; height:36px; flex:none; place-items:center; border-radius:10px; background:rgb(239 108 47 / 22%); color:#ffab78; }
+      .site-card-icon svg { width:17px; height:17px; }
+      .site-card strong,.site-card small { display:block; }
+      .site-card strong { font-size:14px; color:#fff; }
+      .site-card small { font-size:12px; color:#b7aba2; }
+      .sidebar-user { display:flex; align-items:center; gap:10px; padding:14px 4px 0; border-top:1px solid var(--sidebar-border); }
+      .avatar { display:grid; width:38px; height:38px; flex:none; place-items:center; border-radius:50%; background:linear-gradient(135deg,#ff9a59,var(--accent)); color:#fff; font:800 15px "Manrope",sans-serif; }
+      .user-copy { min-width:0; flex:1; }
+      .user-copy strong,.user-copy small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .user-copy strong { font-size:14px; color:#fff; }
+      .user-copy small { font-size:12px; color:#a79b92; }
+      .logout-btn { display:grid; width:36px; height:36px; place-items:center; border:0; border-radius:10px; background:transparent; color:#b7aba2; cursor:pointer; }
+      .logout-btn svg { width:18px; height:18px; }
+      .main-content { min-width:0; min-height:100vh; margin-left:276px; }
+      .topbar { position:sticky; z-index:10; top:0; display:flex; flex-wrap:wrap; min-height:80px; align-items:center; justify-content:space-between; gap:16px; padding:0 34px; border-bottom:1px solid var(--line); background:rgb(250 246 242 / 88%); backdrop-filter:blur(18px); }
+      .topbar-left { display:flex; min-width:0; align-items:center; gap:14px; }
+      .topbar-title-wrap { min-width:0; }
+      .mobile-menu-btn { display:none; width:42px; height:42px; place-items:center; border:1px solid var(--line); border-radius:12px; background:var(--surface); cursor:pointer; }
+      .mobile-menu-btn svg { width:20px; height:20px; }
+      .breadcrumb { margin:0 0 2px; color:var(--muted); font-size:13px; font-weight:500; }
+      .topbar h1 { overflow:hidden; margin:0; font:800 22px/1.2 "Manrope",sans-serif; letter-spacing:-.4px; text-overflow:ellipsis; white-space:nowrap; }
+      .cta-btn { display:inline-flex; flex:none; align-items:center; gap:8px; min-height:42px; padding:0 18px; border-radius:12px; background:var(--text); color:#fff; font-size:14px; font-weight:700; }
+      .cta-btn svg { width:16px; height:16px; }
+      .sidebar-scrim { display:none; }
       .saved-homes-section { min-height:70vh; padding:54px 7.5% 80px; background:#f4f4f2; }
       .saved-homes-intro { margin-bottom:30px; }
       .saved-homes-intro .eyebrow { margin:0 0 10px; color:#ef6c2f; font-size:12px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; }
@@ -31,46 +79,157 @@
       .saved-homes-empty h2 { margin:0 0 8px; font:600 25px "Playfair Display",Georgia,serif; }
       .saved-homes-empty p { margin:0 0 20px; color:#6b625d; }
       .saved-homes-empty a { display:inline-block; padding:12px 19px; border-radius:24px; background:#ef6c2f; color:#fff; font-size:13px; font-weight:700; }
-      @media(max-width:600px) {
-        .saved-page-header { align-items:flex-start; padding:18px 16px; }
-        .saved-page-actions { gap:6px; }
-        .saved-page-actions a { padding:10px 11px; font-size:11px; }
+      @media(max-width:980px) {
+        .sidebar { transform:translateX(-101%); }
+        body.sidebar-open .sidebar { transform:translateX(0); }
+        .main-content { margin-left:0; }
+        .mobile-menu-btn { display:grid; flex:none; }
+        .sidebar-scrim { position:fixed; z-index:25; inset:0; border:0; background:rgb(20 15 12 / 52%); }
+        body.sidebar-open .sidebar-scrim { display:block; }
+      }
+      @media(max-width:680px) {
+        .topbar { min-height:64px; padding:10px 16px; gap:10px; }
+        .topbar-left { min-width:0; flex:1; gap:11px; }
+        .breadcrumb { font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--accent-deep); }
+        .topbar h1 { font-size:18px; }
+        .mobile-menu-btn { width:40px; height:40px; }
+        .cta-btn { width:42px; min-height:42px; justify-content:center; padding:0; }
+        .cta-btn span { display:none; }
         .saved-homes-section { padding:38px 16px 58px; }
       }
     </style>
   </head>
   <body>
     {% include "shared/page_loader.html" %}
-    <header class="saved-page-header">
-      <a class="brand" href="/">
-        <span class="home-icon"><img class="brand-mark-image" src="/brand-mark.png" alt=""></span>
-        <b>Spers</b><em>Properties</em>
-      </a>
-      <nav class="saved-page-actions" aria-label="Homebuyer actions">
-        <a class="dashboard-link" href="{% url 'homebuyer:dashboard' %}">Dashboard</a>
-        <a class="browse-link" href="/properties.html">Explore homes</a>
-      </nav>
-    </header>
-    <main class="saved-homes-section">
-      <div class="saved-homes-intro">
-        <p class="eyebrow">Your shortlist</p>
-        <h1>Saved homes</h1>
-        <p>Keep the properties you love together and come back to them whenever you’re ready.</p>
-      </div>
-      <div class="listing-grid saved-homes-grid"{% if not saved_properties %} hidden{% endif %}>
-          {% for saved_property in saved_properties %}
-            {% with property=saved_property.property_ref %}
-              {% include "frontend/_property_card.html" %}
-            {% endwith %}
-          {% endfor %}
-      </div>
-      <section class="saved-homes-empty"{% if saved_properties %} hidden{% endif %}>
-        <h2>Your shortlist is ready when you are.</h2>
-        <p>Tap the heart on a property to save it here and compare your favourites.</p>
-        <a href="/properties.html">Browse available homes</a>
-      </section>
-    </main>
+    <div class="workspace">
+      <button class="sidebar-scrim" type="button" aria-label="Close navigation" data-sidebar-close></button>
+
+      <aside class="sidebar" id="buyer-sidebar">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true"><img src="/brand-mark.png" alt=""></span>
+          <span>Spers<em>Properties</em></span>
+        </a>
+
+        <div class="sidebar-label">Client Portal</div>
+        <nav class="side-nav" aria-label="Homebuyer navigation">
+          <a class="side-link" href="{% url 'homebuyer:dashboard' %}">
+            <span class="side-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              <span>Overview</span>
+            </span>
+          </a>
+          <a class="side-link" href="{% url 'homebuyer:dashboard' %}#tour-chats">
+            <span class="side-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>Tour Chats</span>
+            </span>
+          </a>
+          <a class="side-link is-active" href="{% url 'homebuyer:saved_properties' %}" aria-current="page">
+            <span class="side-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg>
+              <span>Saved Homes</span>
+            </span>
+          </a>
+          <a class="side-link" href="/properties.html">
+            <span class="side-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span>Properties</span>
+            </span>
+          </a>
+          <a class="side-link" href="/blogs.html">
+            <span class="side-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>Spers Journal</span>
+            </span>
+          </a>
+          <a class="side-link" href="/contact.html">
+            <span class="side-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span>Contact Advisor</span>
+            </span>
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <a class="site-card" href="/">
+            <span class="site-card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            </span>
+            <span><strong>Public Website</strong><small>Explore all listings</small></span>
+          </a>
+          <div class="sidebar-user">
+            <span class="avatar">{{ request.user.get_short_name|default:request.user.username|slice:":1"|upper }}</span>
+            <span class="user-copy">
+              <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+              <small>{{ request.user.email|default:"Homebuyer" }}</small>
+            </span>
+            <form method="post" action="{% url 'auth_app:logout' %}" style="margin:0;">
+              {% csrf_token %}
+              <button class="logout-btn" type="submit" aria-label="Sign out" title="Sign out">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="mobile-menu-btn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="buyer-sidebar" data-sidebar-toggle>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <div class="topbar-title-wrap">
+              <p class="breadcrumb">Client Portal / Saved Homes</p>
+              <h1>Saved Homes</h1>
+            </div>
+          </div>
+          <a class="cta-btn" href="/properties.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+            <span>Browse<span class="cta-suffix"> Homes</span></span>
+          </a>
+        </header>
+
+        <section class="saved-homes-section">
+          <div class="saved-homes-intro">
+            <p class="eyebrow">Your shortlist</p>
+            <h1>Saved homes</h1>
+            <p>Keep the properties you love together and come back to them whenever you’re ready.</p>
+          </div>
+          <div class="listing-grid saved-homes-grid"{% if not saved_properties %} hidden{% endif %}>
+            {% for saved_property in saved_properties %}
+              {% with property=saved_property.property_ref %}
+                {% include "frontend/_property_card.html" %}
+              {% endwith %}
+            {% endfor %}
+          </div>
+          <section class="saved-homes-empty"{% if saved_properties %} hidden{% endif %}>
+            <h2>Your shortlist is ready when you are.</h2>
+            <p>Tap the heart on a property to save it here and compare your favourites.</p>
+            <a href="/properties.html">Browse available homes</a>
+          </section>
+        </section>
+      </main>
+    </div>
     {% include "frontend/_auth_prompt_modal.html" %}
+    <script>
+      (() => {
+        const toggle = document.querySelector('[data-sidebar-toggle]');
+        const closeBtn = document.querySelector('[data-sidebar-close]');
+        const closeSidebar = () => {
+          document.body.classList.remove('sidebar-open');
+          toggle?.setAttribute('aria-expanded', 'false');
+        };
+        toggle?.addEventListener('click', () => {
+          const isOpen = document.body.classList.toggle('sidebar-open');
+          toggle.setAttribute('aria-expanded', String(isOpen));
+        });
+        closeBtn?.addEventListener('click', closeSidebar);
+        document.querySelectorAll('.side-link').forEach((link) => {
+          link.addEventListener('click', closeSidebar);
+        });
+      })();
+    </script>
     <script src="/script.js"></script>
   </body>
 </html>
