@@ -242,11 +242,6 @@ if (searchForm) {
       }
     });
   });
-  searchForm.querySelector('.filters').addEventListener('click', () => {
-    priceDetails.open = true;
-    positionPricePopover();
-    priceDetails.querySelector('summary').focus({ preventScroll: true });
-  });
   priceDetails.addEventListener('toggle', () => {
     searchForm.closest('.hero-stage').classList.toggle('price-filter-open', priceDetails.open);
     if (priceDetails.open) requestAnimationFrame(positionPricePopover);
@@ -258,7 +253,7 @@ if (searchForm) {
     if (priceDetails.open) positionPricePopover();
   }, { passive: true });
   document.addEventListener('click', event => {
-    if (!priceDetails.contains(event.target) && !event.target.closest('.filters')) {
+    if (!priceDetails.contains(event.target)) {
       priceDetails.open = false;
     }
   });

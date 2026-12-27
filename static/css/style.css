@@ -1173,11 +1173,11 @@ body,.info-page{background:#fff;color:var(--ink)}
 .search-field{position:relative}
 .search-field:after{position:absolute;right:20px;bottom:13px;width:7px;height:7px;border-right:1.5px solid #7d8086;border-bottom:1.5px solid #7d8086;content:"";pointer-events:none;transform:rotate(45deg)}
 .search-field select{padding-right:28px;color:#514b5b;font-weight:600}
-.price-filter{position:relative;z-index:2;display:flex;flex:1;align-items:center;gap:8px;min-width:150px;border-right:1px solid #e5e5e5}
+.price-filter{position:relative;z-index:2;flex:1;min-width:150px;border-right:1px solid #e5e5e5}
 .price-filter[open]{z-index:5}
-details.price-filter:not([open])>.filters{display:grid}
-.price-filter summary{display:flex;flex-direction:column;justify-content:center;gap:6px;height:48px;list-style:none;cursor:pointer}
-.price-filter summary{min-width:0;flex:1}
+.price-filter summary{position:relative;display:flex;min-width:0;flex-direction:column;justify-content:center;gap:6px;height:48px;padding-right:40px;list-style:none;cursor:pointer}
+.price-range-icon{position:absolute;top:50%;right:2px;display:grid;width:32px;height:32px;place-items:center;border-radius:50%;background:#f0eaff;color:var(--orange);transform:translateY(-50%)}
+.price-range-icon svg{width:17px;height:17px}
 .price-filter summary::-webkit-details-marker{display:none}
 .price-filter summary span{font-size:11px;font-weight:700}
 .price-filter summary small{overflow:hidden;color:#7d8086;font-size:13px;text-overflow:ellipsis;white-space:nowrap}
@@ -1189,7 +1189,6 @@ details.price-filter:not([open])>.filters{display:grid}
 .price-slider-label{margin-top:13px!important;color:#56515f}
 .price-slider-label input{width:100%;height:20px;margin:0;accent-color:var(--orange);cursor:pointer}
 .rent-buy button,.circle{cursor:pointer}
-.filters:hover{background:var(--orange)}
 @media(max-width:570px){
   .search-form{gap:5px}
   .search-field{min-width:0;flex:1}
@@ -1304,15 +1303,15 @@ details.price-filter:not([open])>.filters{display:grid}
   }
   .search-form .price-filter{
     grid-area:price;
-    display:block;
     min-width:0;
     margin:0;
-    padding:0 6px 0 12px;
+    padding:0 12px;
     border:1px solid #e9e6ee;
     border-radius:12px;
     background:#f9f8fc;
   }
-  .search-form .price-filter summary{width:calc(100% - 48px);height:46px;gap:4px;padding:0}
+  .search-form .price-filter summary{height:46px;gap:4px;padding-right:42px}
+  .search-form .price-range-icon{right:0}
   .search-form .price-filter summary span{font-size:11px}
   .search-form .price-filter summary small{font-size:12px}
   .search-form .circle{
@@ -1325,19 +1324,5 @@ details.price-filter:not([open])>.filters{display:grid}
   }
   .search-form .circle.search{grid-area:search}
   .search-form .circle.search{background:var(--orange)}
-  .search-form .circle.filters{
-    display:grid;
-    position:absolute;
-    top:4px;
-    right:6px;
-    width:40px;
-    height:38px;
-    min-width:40px;
-    margin:0;
-    flex:none;
-    border:1px solid #e7e0f4;
-    background:#f0eaff;
-    color:var(--orange);
-  }
   .listing-card{bottom:30px}
 }
