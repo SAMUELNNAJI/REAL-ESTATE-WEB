@@ -248,7 +248,7 @@ if (searchForm) {
     priceDetails.querySelector('summary').focus({ preventScroll: true });
   });
   priceDetails.addEventListener('toggle', () => {
-    searchForm.closest('.hero').classList.toggle('price-filter-open', priceDetails.open);
+    searchForm.closest('.hero-stage').classList.toggle('price-filter-open', priceDetails.open);
     if (priceDetails.open) requestAnimationFrame(positionPricePopover);
   });
   window.addEventListener('resize', () => {
