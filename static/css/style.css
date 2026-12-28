@@ -690,7 +690,7 @@ body.site-loaded .info-page .info-header-banner.blog-detail-banner .hero-copy{po
   .nav:before{width:185px}
 }
 @media(max-width:570px){
-  .nav:before{width:160px}
+  .nav:before{width:205px}
   .brand{position:relative;top:3px}
 }
 

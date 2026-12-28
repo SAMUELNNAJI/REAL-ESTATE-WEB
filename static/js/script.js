@@ -151,8 +151,12 @@ if (
       video.className = 'category-preview-video';
       video.src = preview.source;
       video.muted = true;
+      video.defaultMuted = true;
+      video.loop = true;
       video.playsInline = true;
-      video.preload = 'none';
+      video.preload = 'auto';
+      video.setAttribute('muted', '');
+      video.setAttribute('playsinline', '');
       video.setAttribute('aria-hidden', 'true');
       video.tabIndex = -1;
       preview.category.append(video);
@@ -161,10 +165,12 @@ if (
       if (preview.scrollIntoView) {
         const listRect = categoryList.getBoundingClientRect();
         const categoryRect = preview.category.closest('.property-category').getBoundingClientRect();
-        categoryList.scrollTo({
-          left: categoryList.scrollLeft + categoryRect.left - listRect.left,
-          behavior: 'smooth',
-        });
+        if (categoryRect.left < listRect.left || categoryRect.right > listRect.right) {
+          categoryList.scrollTo({
+            left: categoryList.scrollLeft + categoryRect.left - listRect.left,
+            behavior: 'smooth',
+          });
+        }
       }
 
       video.play().then(() => {
@@ -214,9 +220,7 @@ if (
     };
 
     categoryButtons.forEach(button => button.addEventListener('click', stopForManualInteraction));
-    categoryList.addEventListener('pointerdown', stopForManualInteraction);
     categoryList.addEventListener('keydown', stopForManualInteraction);
-    categoryList.addEventListener('wheel', stopForManualInteraction, { passive: true });
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
@@ -235,9 +239,10 @@ if (
       if (sectionInView) {
         schedulePreview();
       } else {
+        interrupted = false;
         clearPreview();
       }
-    }, { threshold: .18 }).observe(categoryPreviewSection);
+    }, { threshold: .1 }).observe(categoryPreviewSection);
   }
 }
 
