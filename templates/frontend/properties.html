@@ -244,13 +244,10 @@
                   <p class="search-empty-label">Search results</p>
                   {% if search_had_no_results %}
                     <h3>
-                      No exact matches{% if suggestion_location %} in {{ suggestion_location }}{% if request.user.is_authenticated %}0.
+                      No exact matches{% if suggestion_location %} in {{ suggestion_location }}{% endif %}.
                     </h3>
-                    {% if request.user.is_authenticated %}1
                     <p>Here are some homes you may like.</p>
-                    {% if request.user.is_authenticated %}2
                     <p>Try another search or check back later.</p>
-                    {% if request.user.is_authenticated %}3
                   {% elif has_property_search %}
                     <h3>No homes match your search.</h3>
                     <p>Try another area or filter.</p>
@@ -272,9 +269,9 @@
                 >
                   <p class="eyebrow">you may also like</p>
                   <h2 id="suggested-properties-title">
-                    Other homes{% if request.user.is_staff %}1 in
-                    <i>{% if request.user.is_staff %}2</i>
-                    {% if request.user.is_staff %}3 to explore{% if request.user.is_staff %}4
+                    Other homes
+                    <i>in Port Harcourt</i>
+                    to explore
                   </h2>
                   <div class="listing-grid suggested-grid">
                     {% for property in suggested_properties %}
