@@ -14,6 +14,7 @@ from django.utils.http import urlencode
 from django.views.decorators.http import require_POST
 
 from app.emails import send_contact_inquiry_emails, send_subscription_confirmation
+from app.seo import build_seo_context
 from homebuyer.models import (
     BlogComment,
     BlogPost,
@@ -245,6 +246,56 @@ def frontend_page(request, page_name):
         context['blog_posts'] = (
             published_posts.exclude(pk=featured_post.pk) if featured_post else published_posts
         )
+    if page_name == 'index':
+        extra_schemas = []
+        if context.get('shared_video_id') and context.get('video_slides'):
+            lead_video = context['video_slides'][0]
+            extra_schemas.append({
+                '@type': 'VideoObject',
+                'name': lead_video['title'],
+                'description': lead_video.get('caption') or lead_video['title'],
+                'contentUrl': lead_video['video_url'],
+                'thumbnailUrl': lead_video.get('poster_url') or request.build_absolute_uri('/brand-logo.png'),
+            })
+        context['seo'] = build_seo_context(
+            request,
+            'index',
+            title=(
+                f"{context['video_slides'][0]['title']} | Video Tour | Spers Properties"
+                if context.get('shared_video_id') and context.get('video_slides')
+                else None
+            ),
+            description=(
+                context['video_slides'][0].get('caption')
+                if context.get('shared_video_id') and context.get('video_slides')
+                else None
+            ),
+            image_url=(
+                context['video_slides'][0].get('poster_url')
+                if context.get('shared_video_id') and context.get('video_slides')
+                else None
+            ),
+            extra_schemas=extra_schemas,
+        )
+    elif page_name == 'properties':
+        props_list = list(context.get('properties', []))[:12]
+        item_list = {
+            '@type': 'ItemList',
+            'name': 'Properties in Port Harcourt',
+            'numberOfItems': len(props_list),
+            'itemListElement': [
+                {
+                    '@type': 'ListItem',
+                    'position': idx + 1,
+                    'name': prop.title,
+                    'url': request.build_absolute_uri('/properties.html'),
+                }
+                for idx, prop in enumerate(props_list)
+            ],
+        }
+        context['seo'] = build_seo_context(request, 'properties', extra_schemas=[item_list])
+    else:
+        context['seo'] = build_seo_context(request, page_name)
     return render(request, f'frontend/{page_name}.html', context)
 
 
@@ -300,6 +351,29 @@ def blog_detail(request, slug):
     top_comments = post.comments.filter(parent__isnull=True).prefetch_related('replies')
     total_comments = post.comments.count()
     related_posts = BlogPost.objects.filter(published=True).exclude(pk=post.pk)[:3]
+    article_schema = {
+        '@type': 'BlogPosting',
+        'headline': post.title,
+        'description': post.excerpt,
+        'datePublished': post.created_at.isoformat(),
+        'dateModified': post.updated_at.isoformat(),
+        'author': {'@type': 'Person', 'name': post.author_name},
+        'publisher': {'@type': 'Organization', 'name': 'Spers Properties'},
+        'mainEntityOfPage': request.build_absolute_uri(request.path),
+    }
+    if post.cover_image:
+        article_schema['image'] = request.build_absolute_uri(post.cover_image.url)
+    seo = build_seo_context(
+        request,
+        'blogs',
+        title=f'{post.title} | Spers Journal',
+        description=post.excerpt,
+        keywords=f'{post.category}, {post.title}, Port Harcourt real estate, Spers Properties',
+        image_url=post.cover_image.url if post.cover_image else None,
+        og_type='article',
+        canonical_path=request.path,
+        extra_schemas=[article_schema],
+    )
     return render(
         request,
         'frontend/blog_detail.html',
@@ -308,6 +382,7 @@ def blog_detail(request, slug):
             'top_comments': top_comments,
             'total_comments': total_comments,
             'related_posts': related_posts,
+            'seo': seo,
         },
     )
 

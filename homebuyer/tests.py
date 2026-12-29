@@ -620,6 +620,49 @@ class TourChatAndNavTests(TestCase):
         self.assertEqual(BlogPost.objects.count(), first_blogs)
         self.assertEqual(PropertyVideo.objects.count(), first_videos)
 
+    def test_centralized_seo_extends_across_pages_and_sitemaps(self):
+        post = BlogPost.objects.create(
+            title='Port Harcourt Living Guide',
+            category='LOCAL GUIDE',
+            excerpt='A complete guide to Port Harcourt neighbourhoods.',
+            content='Details on Old GRA and Woji.',
+            published=True,
+        )
+
+        for path, expected_snippet in (
+            ('/', 'RealEstateAgent'),
+            ('/properties.html', 'Properties for Sale &amp; Rent in Port Harcourt'),
+            ('/about.html', 'About Spers Properties'),
+            ('/blogs.html', 'Real Estate Journal'),
+            ('/contact.html', 'Contact Spers Properties'),
+        ):
+            resp = self.client.get(path)
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, '<link rel="canonical"')
+            self.assertContains(resp, 'property="og:title"')
+            self.assertContains(resp, 'name="twitter:card"')
+            self.assertContains(resp, 'application/ld+json')
+            self.assertContains(resp, expected_snippet)
+
+        detail_resp = self.client.get(reverse('blog-detail', args=[post.slug]))
+        self.assertEqual(detail_resp.status_code, 200)
+        self.assertContains(detail_resp, 'content="article"')
+        self.assertContains(detail_resp, 'BlogPosting')
+
+        signin_resp = self.client.get('/signin.html')
+        self.assertEqual(signin_resp.status_code, 200)
+        self.assertContains(signin_resp, 'noindex, follow')
+
+        robots_resp = self.client.get('/robots.txt')
+        self.assertEqual(robots_resp.status_code, 200)
+        self.assertContains(robots_resp, 'Sitemap:')
+        self.assertContains(robots_resp, 'Disallow: /admin/')
+
+        sitemap_resp = self.client.get('/sitemap.xml')
+        self.assertEqual(sitemap_resp.status_code, 200)
+        self.assertContains(sitemap_resp, '/properties.html')
+        self.assertContains(sitemap_resp, reverse('blog-detail', args=[post.slug]))
+
     def test_admin_can_manage_property_videos_and_homepage_displays_them(self):
         fallback_home = self.client.get('/')
         self.assertEqual(fallback_home.status_code, 200)

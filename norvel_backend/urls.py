@@ -18,11 +18,14 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.urls import include, path
 
+from app import seo as app_seo
 from app import views as app_views
 from auth_app.views import SignInView, sign_up
 
 urlpatterns = [
     path('admin/', include(('app.admin_urls', 'admin'), namespace='admin')),
+    path('robots.txt', app_seo.robots_txt, name='robots-txt'),
+    path('sitemap.xml', app_seo.sitemap_xml, name='sitemap-xml'),
     path('', app_views.home, name='home'),
     path('brand-logo.png', app_views.frontend_asset, {'asset_name': 'brand-logo.png'}),
     path('brand-mark.png', app_views.frontend_asset, {'asset_name': 'brand-mark.png'}),

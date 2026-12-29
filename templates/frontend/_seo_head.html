@@ -1,0 +1,26 @@
+<title>{{ seo.title }}</title>
+<meta name="description" content="{{ seo.description }}" />
+<meta name="keywords" content="{{ seo.keywords }}" />
+<meta name="author" content="{{ seo.site_name }}" />
+<meta name="robots" content="{{ seo.robots }}" />
+<meta name="theme-color" content="#7c3aed" />
+<link rel="canonical" href="{{ seo.canonical_url }}" />
+
+<!-- Open Graph -->
+<meta property="og:site_name" content="{{ seo.site_name }}" />
+<meta property="og:locale" content="en_NG" />
+<meta property="og:type" content="{{ seo.og_type }}" />
+<meta property="og:title" content="{{ seo.title }}" />
+<meta property="og:description" content="{{ seo.description }}" />
+<meta property="og:url" content="{{ seo.canonical_url }}" />
+<meta property="og:image" content="{{ seo.image_url }}" />
+<meta property="og:image:alt" content="{{ seo.title }}" />
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="{{ seo.title }}" />
+<meta name="twitter:description" content="{{ seo.description }}" />
+<meta name="twitter:image" content="{{ seo.image_url }}" />
+
+<!-- Structured Data (JSON-LD) -->
+<script type="application/ld+json">{{ seo.structured_data_json|safe }}</script>
