@@ -640,9 +640,28 @@ class TourChatAndNavTests(TestCase):
             self.assertEqual(resp.status_code, 200)
             self.assertContains(resp, '<link rel="canonical"')
             self.assertContains(resp, 'property="og:title"')
+            self.assertContains(resp, 'property="og:image"')
+            self.assertContains(resp, 'property="og:image:secure_url"')
+            self.assertContains(resp, 'property="og:image:width"')
+            self.assertContains(resp, 'property="og:image:height"')
+            self.assertContains(resp, 'property="og:image:type"')
             self.assertContains(resp, 'name="twitter:card"')
             self.assertContains(resp, 'application/ld+json')
             self.assertContains(resp, expected_snippet)
+
+        video_obj = PropertyVideo.objects.create(
+            title='WhatsApp Shared Villa Tour',
+            location='Old GRA, Port Harcourt',
+            video_url='https://cdn.coverr.co/videos/coverr-villa-with-a-swimming-pool-6618/720p.mp4',
+            poster_url='https://cdn.coverr.co/videos/coverr-villa-with-a-swimming-pool-6618/thumbnail?width=1920',
+            published=True,
+        )
+        video_share_resp = self.client.get(f'/?video={video_obj.pk}')
+        self.assertEqual(video_share_resp.status_code, 200)
+        self.assertContains(video_share_resp, 'WhatsApp Shared Villa Tour')
+        self.assertContains(video_share_resp, 'coverr-villa-with-a-swimming-pool-6618/thumbnail')
+        self.assertContains(video_share_resp, 'property="og:video"')
+        video_obj.delete()
 
         detail_resp = self.client.get(reverse('blog-detail', args=[post.slug]))
         self.assertEqual(detail_resp.status_code, 200)

@@ -248,8 +248,9 @@ def frontend_page(request, page_name):
         )
     if page_name == 'index':
         extra_schemas = []
-        if context.get('shared_video_id') and context.get('video_slides'):
-            lead_video = context['video_slides'][0]
+        is_shared_video = bool(context.get('shared_video_id') and context.get('video_slides'))
+        lead_video = context['video_slides'][0] if is_shared_video else None
+        if lead_video:
             extra_schemas.append({
                 '@type': 'VideoObject',
                 'name': lead_video['title'],
@@ -257,28 +258,23 @@ def frontend_page(request, page_name):
                 'contentUrl': lead_video['video_url'],
                 'thumbnailUrl': lead_video.get('poster_url') or request.build_absolute_uri('/brand-logo.png'),
             })
+        featured_img = next(
+            (prop.image.url for prop in context.get('featured_properties', []) if prop.image),
+            None,
+        )
         context['seo'] = build_seo_context(
             request,
             'index',
-            title=(
-                f"{context['video_slides'][0]['title']} | Video Tour | Spers Properties"
-                if context.get('shared_video_id') and context.get('video_slides')
-                else None
-            ),
-            description=(
-                context['video_slides'][0].get('caption')
-                if context.get('shared_video_id') and context.get('video_slides')
-                else None
-            ),
-            image_url=(
-                context['video_slides'][0].get('poster_url')
-                if context.get('shared_video_id') and context.get('video_slides')
-                else None
-            ),
+            title=f"{lead_video['title']} | Video Tour | Spers Properties" if lead_video else None,
+            description=lead_video.get('caption') if lead_video else None,
+            image_url=(lead_video.get('poster_url') or featured_img) if lead_video else featured_img,
+            video_url=lead_video.get('video_url') if lead_video else None,
+            canonical_path=f"/?video={context['shared_video_id']}" if lead_video else '/',
             extra_schemas=extra_schemas,
         )
     elif page_name == 'properties':
         props_list = list(context.get('properties', []))[:12]
+        prop_img = next((prop.image.url for prop in props_list if prop.image), None)
         item_list = {
             '@type': 'ItemList',
             'name': 'Properties in Port Harcourt',
@@ -293,7 +289,16 @@ def frontend_page(request, page_name):
                 for idx, prop in enumerate(props_list)
             ],
         }
-        context['seo'] = build_seo_context(request, 'properties', extra_schemas=[item_list])
+        context['seo'] = build_seo_context(
+            request,
+            'properties',
+            image_url=prop_img,
+            extra_schemas=[item_list],
+        )
+    elif page_name == 'blogs':
+        featured_post = context.get('featured_post')
+        blog_img = featured_post.cover_image.url if featured_post and featured_post.cover_image else None
+        context['seo'] = build_seo_context(request, 'blogs', image_url=blog_img)
     else:
         context['seo'] = build_seo_context(request, page_name)
     return render(request, f'frontend/{page_name}.html', context)

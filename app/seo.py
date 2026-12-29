@@ -126,6 +126,7 @@ def build_seo_context(
     description=None,
     keywords=None,
     image_url=None,
+    video_url=None,
     og_type=None,
     robots=None,
     canonical_path=None,
@@ -139,6 +140,17 @@ def build_seo_context(
     resolved_og_type = og_type or preset.get('og_type', 'website')
     resolved_canonical = _abs_url(request, canonical_path or preset.get('canonical_path') or request.path)
     resolved_image = _abs_url(request, image_url or DEFAULT_OG_IMAGE_PATH)
+    resolved_video = _abs_url(request, video_url) if video_url else ''
+    lower_img = resolved_image.lower().split('?', 1)[0]
+    if lower_img.endswith('.png'):
+        image_type = 'image/png'
+    elif lower_img.endswith('.webp'):
+        image_type = 'image/webp'
+    else:
+        image_type = 'image/jpeg'
+    is_default_logo = resolved_image.endswith(DEFAULT_OG_IMAGE_PATH)
+    image_width = '1409' if is_default_logo else '1200'
+    image_height = '849' if is_default_logo else '630'
     site_url = _abs_url(request, '/')
 
     graph = [
@@ -215,6 +227,10 @@ def build_seo_context(
         'og_type': resolved_og_type,
         'canonical_url': resolved_canonical,
         'image_url': resolved_image,
+        'image_type': image_type,
+        'image_width': image_width,
+        'image_height': image_height,
+        'video_url': resolved_video,
         'structured_data_json': structured_data_json,
     }
 

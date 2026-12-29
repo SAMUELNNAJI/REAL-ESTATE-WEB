@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#7c3aed" />
 <link rel="canonical" href="{{ seo.canonical_url }}" />
 
-<!-- Open Graph -->
+<!-- Open Graph / WhatsApp Preview -->
 <meta property="og:site_name" content="{{ seo.site_name }}" />
 <meta property="og:locale" content="en_NG" />
 <meta property="og:type" content="{{ seo.og_type }}" />
@@ -14,7 +14,14 @@
 <meta property="og:description" content="{{ seo.description }}" />
 <meta property="og:url" content="{{ seo.canonical_url }}" />
 <meta property="og:image" content="{{ seo.image_url }}" />
+<meta property="og:image:secure_url" content="{{ seo.image_url }}" />
+<meta property="og:image:type" content="{{ seo.image_type }}" />
+<meta property="og:image:width" content="{{ seo.image_width }}" />
+<meta property="og:image:height" content="{{ seo.image_height }}" />
 <meta property="og:image:alt" content="{{ seo.title }}" />
+{% if seo.video_url %}<meta property="og:video" content="{{ seo.video_url }}" />
+<meta property="og:video:type" content="video/mp4" />{% endif %}
+<link rel="image_src" href="{{ seo.image_url }}" />
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image" />
