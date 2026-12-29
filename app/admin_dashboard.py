@@ -30,7 +30,7 @@ from app.emails import (
     send_team_credentials_email,
     send_team_permissions_email,
 )
-from homebuyer.models import BlogPost, Property, TourChatMessage, TourChatThread
+from homebuyer.models import BlogPost, Property, PropertyVideo, TourChatMessage, TourChatThread
 from homebuyer.views import (
     classify_attachment,
     extract_message_input,
@@ -44,7 +44,7 @@ class PropertyForm(forms.ModelForm):
         fields = (
             'title', 'address', 'location', 'property_type', 'listing_type',
             'status', 'price', 'bedrooms', 'bathrooms', 'area_sqm',
-            'image', 'description', 'featured',
+            'image', 'description', 'featured', 'in_estate',
         )
         widgets = {
             'description': forms.Textarea(attrs={'rows': 4}),
@@ -62,6 +62,31 @@ class BlogPostForm(forms.ModelForm):
             'excerpt': forms.Textarea(attrs={'rows': 3}),
             'content': forms.Textarea(attrs={'rows': 8}),
         }
+
+
+class PropertyVideoForm(forms.ModelForm):
+    class Meta:
+        model = PropertyVideo
+        fields = (
+            'title', 'location', 'property_ref', 'video', 'video_url',
+            'poster', 'poster_url', 'caption', 'order', 'published',
+        )
+        widgets = {
+            'caption': forms.Textarea(attrs={'rows': 3}),
+        }
+        labels = {
+            'property_ref': 'Linked property (optional)',
+            'video': 'Upload video file (MP4/WebM)',
+            'video_url': 'Or external video URL',
+            'poster': 'Thumbnail image (optional)',
+            'poster_url': 'Or thumbnail URL (optional)',
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get('video') and not cleaned.get('video_url'):
+            raise forms.ValidationError('Upload a video file or provide a video URL.')
+        return cleaned
 
 
 class DashboardUserForm(forms.ModelForm):
@@ -128,7 +153,7 @@ class AccessGroupForm(forms.ModelForm):
         User = get_user_model()
         self.fields['permissions'].queryset = (
             Permission.objects.filter(
-                content_type__model__in=('property', 'blogpost', 'tourchatthread', 'user')
+                content_type__model__in=('property', 'blogpost', 'propertyvideo', 'tourchatthread', 'user')
             )
             .select_related('content_type')
             .order_by('content_type__model', 'codename')
@@ -751,4 +776,76 @@ def blog_delete(request, pk):
         'object_name': post.title,
         'object_kind': 'blog post',
         'cancel_url': reverse('admin:blog_list'),
+    })
+
+
+@staff_member_required(login_url='auth_app:signin')
+@_perm_required('homebuyer.view_propertyvideo', 'homebuyer.add_propertyvideo', 'homebuyer.change_propertyvideo', 'homebuyer.delete_propertyvideo')
+def video_list(request):
+    videos = PropertyVideo.objects.select_related('property_ref').all()
+    search = request.GET.get('q', '').strip()
+    if search:
+        videos = videos.filter(
+            Q(title__icontains=search) | Q(location__icontains=search) | Q(caption__icontains=search)
+        )
+    return render(request, 'admin/video_list.html', {
+        'page_title': 'Video displays',
+        'active_nav': 'videos',
+        'videos': _page(request, videos),
+        'search_query': search,
+    })
+
+
+@staff_member_required(login_url='auth_app:signin')
+@_perm_required('homebuyer.add_propertyvideo')
+def video_create(request):
+    form = PropertyVideoForm(request.POST or None, request.FILES or None)
+    if request.method == 'POST' and form.is_valid():
+        video_obj = form.save()
+        _log_admin_action(request, video_obj, ADDITION, 'Added property video from dashboard.')
+        messages.success(request, f'"{video_obj.title}" has been uploaded.')
+        return redirect('admin:video_list')
+    return render(request, 'admin/video_form.html', {
+        'page_title': 'Add house video',
+        'active_nav': 'videos',
+        'form': form,
+        'submit_label': 'Publish video',
+    })
+
+
+@staff_member_required(login_url='auth_app:signin')
+@_perm_required('homebuyer.change_propertyvideo')
+def video_update(request, pk):
+    video_obj = get_object_or_404(PropertyVideo, pk=pk)
+    form = PropertyVideoForm(request.POST or None, request.FILES or None, instance=video_obj)
+    if request.method == 'POST' and form.is_valid():
+        video_obj = form.save()
+        _log_admin_action(request, video_obj, CHANGE, 'Updated property video from dashboard.')
+        messages.success(request, f'"{video_obj.title}" has been updated.')
+        return redirect('admin:video_list')
+    return render(request, 'admin/video_form.html', {
+        'page_title': 'Edit house video',
+        'active_nav': 'videos',
+        'form': form,
+        'video_obj': video_obj,
+        'submit_label': 'Save changes',
+    })
+
+
+@staff_member_required(login_url='auth_app:signin')
+@_perm_required('homebuyer.delete_propertyvideo')
+def video_delete(request, pk):
+    video_obj = get_object_or_404(PropertyVideo, pk=pk)
+    if request.method == 'POST':
+        title = video_obj.title
+        _log_admin_action(request, video_obj, DELETION, 'Deleted property video from dashboard.')
+        video_obj.delete()
+        messages.success(request, f'"{title}" has been removed.')
+        return redirect('admin:video_list')
+    return render(request, 'admin/confirm_delete.html', {
+        'page_title': 'Remove house video',
+        'active_nav': 'videos',
+        'object_name': video_obj.title,
+        'object_kind': 'house video',
+        'cancel_url': reverse('admin:video_list'),
     })

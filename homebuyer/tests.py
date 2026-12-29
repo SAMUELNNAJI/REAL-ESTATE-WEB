@@ -15,6 +15,7 @@ from .models import (
     ContactInquiry,
     NewsletterSubscriber,
     Property,
+    PropertyVideo,
     SavedProperty,
     TourChatMessage,
     TourChatThread,
@@ -609,9 +610,67 @@ class TourChatAndNavTests(TestCase):
         call_command('seed_content')
         first_props = Property.objects.count()
         first_blogs = BlogPost.objects.count()
+        first_videos = PropertyVideo.objects.count()
         self.assertGreaterEqual(first_props, 5)
         self.assertGreaterEqual(first_blogs, 3)
+        self.assertGreaterEqual(first_videos, 5)
 
         call_command('seed_content')
         self.assertEqual(Property.objects.count(), first_props)
         self.assertEqual(BlogPost.objects.count(), first_blogs)
+        self.assertEqual(PropertyVideo.objects.count(), first_videos)
+
+    def test_admin_can_manage_property_videos_and_homepage_displays_them(self):
+        fallback_home = self.client.get('/')
+        self.assertEqual(fallback_home.status_code, 200)
+        self.assertContains(fallback_home, 'id="video-showcase"')
+        self.assertContains(fallback_home, 'data-video-carousel')
+        self.assertContains(fallback_home, 'Chat Admin')
+        self.assertContains(fallback_home, reverse('homebuyer:tour_chat'))
+
+        with tempfile.TemporaryDirectory() as media_dir:
+            with override_settings(MEDIA_ROOT=media_dir):
+                self.client.force_login(self.admin_user)
+                video_file = SimpleUploadedFile('tour.mp4', b'fake-mp4-data', content_type='video/mp4')
+                create_resp = self.client.post(
+                    reverse('admin:video_create'),
+                    {
+                        'title': 'Azubuogu Residence Walkthrough',
+                        'location': 'Old GRA, Port Harcourt',
+                        'property_ref': self.property.pk,
+                        'video': video_file,
+                        'caption': 'Private pool and courtyard tour',
+                        'order': 1,
+                        'published': 'on',
+                    },
+                )
+                self.assertEqual(create_resp.status_code, 302)
+                video = PropertyVideo.objects.get(title='Azubuogu Residence Walkthrough')
+
+                list_resp = self.client.get(reverse('admin:video_list'))
+                self.assertEqual(list_resp.status_code, 200)
+                self.assertContains(list_resp, 'Azubuogu Residence Walkthrough')
+
+                home_resp = self.client.get('/')
+                self.assertEqual(home_resp.status_code, 200)
+                self.assertContains(home_resp, 'Azubuogu Residence Walkthrough')
+                self.assertContains(home_resp, 'data-video-carousel')
+                self.assertContains(home_resp, 'data-video-volume')
+                self.assertContains(home_resp, 'data-video-share')
+                self.assertContains(home_resp, 'Chat Admin')
+
+                second_video = PropertyVideo.objects.create(
+                    title='Last Video Walkthrough',
+                    location='Woji, Port Harcourt',
+                    video_url='https://cdn.coverr.co/videos/coverr-modern-living-room-5377/720p.mp4',
+                    order=99,
+                    published=True,
+                )
+                shared_resp = self.client.get(f'/?video={second_video.pk}')
+                self.assertEqual(shared_resp.status_code, 200)
+                self.assertEqual(shared_resp.context['video_slides'][0]['id'], str(second_video.pk))
+                second_video.delete()
+
+                del_resp = self.client.post(reverse('admin:video_delete', args=[video.pk]))
+                self.assertEqual(del_resp.status_code, 302)
+                self.assertFalse(PropertyVideo.objects.filter(pk=video.pk).exists())

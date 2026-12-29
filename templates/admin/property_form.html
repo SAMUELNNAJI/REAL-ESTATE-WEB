@@ -6,7 +6,7 @@
     <section class="panel form-panel"><div class="form-section-heading"><span class="section-number">01</span><div><h3>Listing details</h3><p>Give the property a clear name and location.</p></div></div>
       <div class="form-grid">
         {% for field in form %}
-          {% if field.name == 'description' or field.name == 'featured' %}{% else %}
+          {% if field.name == 'description' or field.name == 'featured' or field.name == 'in_estate' %}{% else %}
             <div class="field-wrap {% if field.name == 'title' or field.name == 'address' %}field-wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
           {% endif %}
         {% endfor %}
@@ -15,6 +15,7 @@
     <section class="panel form-panel"><div class="form-section-heading"><span class="section-number">02</span><div><h3>Story & visibility</h3><p>Help buyers understand the home at a glance.</p></div></div>
       <div class="field-wrap"><label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>{{ form.description }}{% for error in form.description.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
       <label class="checkbox-card">{{ form.featured }}<span><strong>Feature this listing</strong><small>Give this property extra visibility on the public site.</small></span></label>
+      <label class="checkbox-card">{{ form.in_estate }}<span><strong>Located in a secured estate</strong><small>Categorize this property under Estates (leave unchecked for Off-Estate Houses).</small></span></label>
     </section>
     <div class="form-actions"><a class="button button-quiet" href="{% url 'admin:property_list' %}">Cancel</a><button class="button button-primary" type="submit">{{ submit_label }}</button></div>
   </form>

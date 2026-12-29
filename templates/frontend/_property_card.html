@@ -1,5 +1,5 @@
 {% load humanize %}
-<article class="home-card" data-category="{% if property.property_type == 'house' %}villas{% elif property.property_type == 'apartment' %}penthouses{% elif property.property_type == 'commercial' %}modern{% else %}estates{% endif %}">
+<article class="home-card" data-category="{{ property.filter_categories }}">
   <div class="home-photo {% if not property.image %}{% cycle 'home-one' 'home-two' 'home-three' 'home-four' 'home-five' 'home-six' %}{% endif %}"{% if property.image %} style="background-image: url('{{ property.image.url }}');"{% endif %}>
     <b><svg class="ui-icon icon-sparkle" aria-hidden="true" focusable="false"><use href="icons.svg#sparkle"></use></svg> {% if property.featured %}Featured{% else %}{{ property.get_status_display }}{% endif %}</b>
     <form class="property-save-form" method="post" action="{% url 'homebuyer:toggle_saved_property' property.pk %}" data-property-id="{{ property.pk }}">

@@ -1,0 +1,54 @@
+{% extends "admin/base.html" %}
+{% block content %}
+  <div class="page-intro">
+    <div>
+      <p class="eyebrow">VIDEO SHOWCASE</p>
+      <h2>{% if video_obj %}Edit house video{% else %}Add a house display video{% endif %}</h2>
+      <p class="welcome-copy">Published videos appear in the homepage video carousel with a play intro and sound toggle.</p>
+    </div>
+  </div>
+  <form method="post" enctype="multipart/form-data" class="editor-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    <section class="panel form-panel">
+      <div class="form-section-heading">
+        <span class="section-number">01</span>
+        <div>
+          <h3>Video details &amp; media</h3>
+          <p>Upload an MP4/WebM property walkthrough and optional thumbnail.</p>
+        </div>
+      </div>
+      <div class="form-grid">
+        {% for field in form %}
+          {% if field.name == 'caption' or field.name == 'published' %}{% else %}
+            <div class="field-wrap {% if field.name == 'title' %}field-wide{% endif %}">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}
+              {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </section>
+    <section class="panel form-panel">
+      <div class="form-section-heading">
+        <span class="section-number">02</span>
+        <div>
+          <h3>Caption &amp; visibility</h3>
+          <p>Describe what viewers will see in this tour.</p>
+        </div>
+      </div>
+      <div class="field-wrap">
+        <label for="{{ form.caption.id_for_label }}">{{ form.caption.label }}</label>
+        {{ form.caption }}
+        {% for error in form.caption.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+      </div>
+      <label class="checkbox-card">{{ form.published }}<span><strong>Publish to homepage</strong><small>Show this video in the homepage video house display carousel.</small></span></label>
+    </section>
+    <div class="form-actions">
+      <a class="button button-quiet" href="{% url 'admin:video_list' %}">Cancel</a>
+      <button class="button button-primary" type="submit">{{ submit_label }}</button>
+    </div>
+  </form>
+{% endblock %}

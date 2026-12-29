@@ -46,16 +46,16 @@
           <div class="listing-tabs property-filters" role="group" aria-label="Filter properties">
             <button class="active" type="button" data-filter="all" aria-pressed="true">All homes</button>
             <button type="button" data-filter="villas" aria-pressed="false">Villas</button>
-            <button type="button" data-filter="penthouses" aria-pressed="false">Penthouses</button>
+            <button type="button" data-filter="off-estate" aria-pressed="false">Off-Estate Houses</button>
             <button type="button" data-filter="estates" aria-pressed="false">Estates</button>
-            <button type="button" data-filter="modern" aria-pressed="false">Modern</button>
+            <button type="button" data-filter="apartments" aria-pressed="false">Stand Alone Apartments</button>
           </div>
           <label class="property-search">
             <span class="visually-hidden">Search properties</span>
             <svg aria-hidden="true" focusable="false" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="m13 13 4 4"></path></svg>
             <input id="property-search" type="search" placeholder="Search homes or areas" autocomplete="off" />
           </label>
-          <p class="properties-count" aria-live="polite">Showing <b data-range-start>1</b>–<b data-range-end>4</b> of <b data-visible-count>6</b> <span data-home-label>homes</span> · <b data-saved-count>0</b> saved</p>
+          <p class='properties-count' aria-live='polite'>Showing <b data-range-start>1</b>–<b data-range-end>4</b> of <b data-visible-count>6</b> <span data-home-label>homes</span> · <b data-saved-count>0</b> saved</p>
         </div>
         <div class="properties-empty search-empty-card" role="status" {% if properties %}hidden{% endif %}>
           <span class="search-empty-icon" aria-hidden="true"><svg class="ui-icon icon-search" aria-hidden="true" focusable="false"><use href="icons.svg#search"></use></svg></span>

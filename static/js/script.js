@@ -113,7 +113,6 @@ if (
       source: 'https://cdn.coverr.co/videos/coverr-office-building-1731/720p.mp4',
       title: 'Commercial',
       scrollIntoView: true,
-      scrollToHomes: true,
     },
   ].filter(preview => preview.category);
 
@@ -186,13 +185,6 @@ if (
           activeVideo = null;
           playbackTimer = null;
           previewIndex += 1;
-          if (preview.scrollToHomes) {
-            document.querySelector('#featured-listings')?.scrollIntoView({
-              behavior: 'smooth',
-              block: 'start',
-            });
-            return;
-          }
           playNextPreview();
         }, previewDuration);
       }).catch(error => {
@@ -492,6 +484,195 @@ if (viewingVideo && viewingPlaybackButton) {
   updatePlaybackButton();
 }
 
+const videoCarousel = document.querySelector('[data-video-carousel]');
+if (videoCarousel) {
+  const track = videoCarousel.querySelector('[data-video-track]');
+  const slides = Array.from(videoCarousel.querySelectorAll('[data-video-slide]'));
+  const dots = Array.from(videoCarousel.querySelectorAll('[data-video-dot]'));
+  const prevBtn = document.querySelector('.video-prev');
+  const nextBtn = document.querySelector('.video-next');
+  const currentEl = document.querySelector('[data-video-current]');
+  const motionPref = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let activeIndex = 0;
+  let autoplayTimer = null;
+  let isSoundOn = false;
+
+  const stopSlideVideo = slide => {
+    const frame = slide.querySelector('.video-player-frame');
+    const video = slide.querySelector('.showcase-video');
+    if (frame) frame.classList.remove('is-playing');
+    if (video) {
+      video.pause();
+      try {
+        video.currentTime = 0;
+      } catch (_err) {}
+    }
+  };
+
+  const syncVolumeUI = () => {
+    slides.forEach(slide => {
+      const video = slide.querySelector('.showcase-video');
+      const volBtn = slide.querySelector('[data-video-volume]');
+      if (video) video.muted = !isSoundOn;
+      if (volBtn) {
+        volBtn.classList.toggle('is-unmuted', isSoundOn);
+        volBtn.setAttribute('aria-pressed', String(isSoundOn));
+        volBtn.setAttribute('aria-label', isSoundOn ? 'Mute video' : 'Unmute video');
+      }
+    });
+  };
+
+  const startSlideWithDelay = slide => {
+    if (!slide) return;
+    if (autoplayTimer) {
+      clearTimeout(autoplayTimer);
+      autoplayTimer = null;
+    }
+    const frame = slide.querySelector('.video-player-frame');
+    const video = slide.querySelector('.showcase-video');
+    if (!frame || !video) return;
+    frame.classList.remove('is-playing');
+    video.muted = !isSoundOn;
+    if (motionPref.matches || document.hidden) return;
+    autoplayTimer = setTimeout(() => {
+      if (!slide.classList.contains('is-active') || document.hidden) return;
+      video.play().then(() => {
+        frame.classList.add('is-playing');
+      }).catch(() => {
+        video.muted = true;
+        isSoundOn = false;
+        syncVolumeUI();
+        video.play().then(() => frame.classList.add('is-playing')).catch(() => {});
+      });
+    }, 1500);
+  };
+
+  const goToSlide = index => {
+    if (!slides.length) return;
+    activeIndex = (index + slides.length) % slides.length;
+    slides.forEach((slide, idx) => {
+      const isCurrent = idx === activeIndex;
+      slide.classList.toggle('is-active', isCurrent);
+      if (!isCurrent) stopSlideVideo(slide);
+    });
+    dots.forEach((dot, idx) => dot.classList.toggle('is-active', idx === activeIndex));
+    if (currentEl) currentEl.textContent = String(activeIndex + 1);
+    startSlideWithDelay(slides[activeIndex]);
+  };
+
+  slides.forEach(slide => {
+    const frame = slide.querySelector('.video-player-frame');
+    const video = slide.querySelector('.showcase-video');
+    const playBtn = slide.querySelector('[data-video-play]');
+    const volBtn = slide.querySelector('[data-video-volume]');
+
+    const togglePlay = () => {
+      if (!frame || !video) return;
+      if (autoplayTimer) {
+        clearTimeout(autoplayTimer);
+        autoplayTimer = null;
+      }
+      if (video.paused) {
+        video.muted = !isSoundOn;
+        video.play().then(() => frame.classList.add('is-playing')).catch(() => {});
+      } else {
+        video.pause();
+        frame.classList.remove('is-playing');
+      }
+    };
+
+    if (playBtn) playBtn.addEventListener('click', togglePlay);
+    if (video) video.addEventListener('click', togglePlay);
+    if (volBtn) {
+      volBtn.addEventListener('click', event => {
+        event.stopPropagation();
+        isSoundOn = !isSoundOn;
+        syncVolumeUI();
+      });
+    }
+    const shareBtn = slide.querySelector('[data-video-share]');
+    if (shareBtn) {
+      shareBtn.addEventListener('click', async event => {
+        event.stopPropagation();
+        const videoId = shareBtn.dataset.videoShare || '';
+        const videoTitle = shareBtn.dataset.videoTitle || 'House Video Tour';
+        const shareUrl = `${window.location.origin}/?video=${encodeURIComponent(videoId)}#video-showcase`;
+        const label = shareBtn.querySelector('span');
+        const showCopied = () => {
+          shareBtn.classList.add('is-copied');
+          if (label) label.textContent = 'Link Copied!';
+          setTimeout(() => {
+            shareBtn.classList.remove('is-copied');
+            if (label) label.textContent = 'Share';
+          }, 2200);
+        };
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: `${videoTitle} — Spers Properties`,
+              text: `Watch this house walkthrough: ${videoTitle}`,
+              url: shareUrl,
+            });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          showCopied();
+        } catch (_err) {
+          window.prompt('Copy this video link to share:', shareUrl);
+        }
+      });
+    }
+  });
+
+  if (prevBtn) prevBtn.addEventListener('click', () => goToSlide(activeIndex - 1));
+  if (nextBtn) nextBtn.addEventListener('click', () => goToSlide(activeIndex + 1));
+  dots.forEach(dot => {
+    dot.addEventListener('click', () => {
+      const target = Number(dot.dataset.videoDot || 0);
+      goToSlide(target);
+    });
+  });
+
+  const sharedVideoId = new URLSearchParams(window.location.search).get('video');
+  if (sharedVideoId) {
+    const sharedIdx = slides.findIndex(slide => slide.dataset.videoId === sharedVideoId);
+    if (sharedIdx >= 0) {
+      goToSlide(sharedIdx);
+      const section = document.getElementById('video-showcase');
+      if (section) {
+        setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+      }
+    }
+  }
+
+  if ('IntersectionObserver' in window) {
+    let hasPlayedOnView = false;
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !hasPlayedOnView) {
+          hasPlayedOnView = true;
+          startSlideWithDelay(slides[activeIndex]);
+        } else if (!entry.isIntersecting) {
+          if (autoplayTimer) {
+            clearTimeout(autoplayTimer);
+            autoplayTimer = null;
+          }
+          stopSlideVideo(slides[activeIndex]);
+          hasPlayedOnView = false;
+        }
+      });
+    }, { threshold: 0.35 });
+    observer.observe(videoCarousel);
+  } else {
+    startSlideWithDelay(slides[activeIndex]);
+  }
+  syncVolumeUI();
+}
+
 const getCookie = name => {
   const match = document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`));
   return match ? decodeURIComponent(match[2]) : '';
@@ -604,7 +785,8 @@ if (propertyFilters.length && propertyGrid) {
     const filter = document.querySelector('.property-filters .active').dataset.filter;
     const query = propertySearch ? propertySearch.value.trim().toLowerCase() : '';
     const filteredCards = propertyCards.filter(card => {
-      const matchesFilter = filter === 'all' || card.dataset.category === filter;
+      const categories = (card.dataset.category || '').split(/\s+/);
+      const matchesFilter = filter === 'all' || categories.includes(filter);
       return matchesFilter && card.textContent.toLowerCase().includes(query);
     });
     const pageCount = Math.max(1, Math.ceil(filteredCards.length / pageSize));
@@ -615,9 +797,9 @@ if (propertyFilters.length && propertyGrid) {
       const filteredIndex = filteredCards.indexOf(card);
       card.hidden = filteredIndex < firstItem || filteredIndex >= lastItem;
     });
-    visibleCount.textContent = String(filteredCards.length);
-    rangeStart.textContent = String(filteredCards.length ? firstItem + 1 : 0);
-    rangeEnd.textContent = String(lastItem);
+    if (visibleCount) visibleCount.textContent = String(filteredCards.length);
+    if (rangeStart) rangeStart.textContent = String(filteredCards.length ? firstItem + 1 : 0);
+    if (rangeEnd) rangeEnd.textContent = String(lastItem);
     if (homeLabel) homeLabel.textContent = filteredCards.length === 1 ? 'home' : 'homes';
     emptyMessage.hidden = filteredCards.length !== 0;
     if (pagination) pagination.hidden = pageCount <= 1;

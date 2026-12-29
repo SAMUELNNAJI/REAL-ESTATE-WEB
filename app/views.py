@@ -9,6 +9,8 @@ from django.core.validators import validate_email
 from django.db.models import Count
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.http import urlencode
 from django.views.decorators.http import require_POST
 
 from app.emails import send_contact_inquiry_emails, send_subscription_confirmation
@@ -18,6 +20,7 @@ from homebuyer.models import (
     ContactInquiry,
     NewsletterSubscriber,
     Property,
+    PropertyVideo,
     SavedProperty,
 )
 
@@ -75,6 +78,87 @@ def frontend_page(request, page_name):
         context['property_types'] = Property.PropertyType.choices
         if page_name == 'index':
             context['featured_properties'] = public_properties[:6]
+            published_videos = list(
+                PropertyVideo.objects.filter(published=True).select_related('property_ref')
+            )
+            context['property_videos'] = published_videos
+            tour_chat_base = reverse('homebuyer:tour_chat')
+            if published_videos:
+                video_slides = []
+                for item in published_videos:
+                    vid_url = item.get_video_url()
+                    if not vid_url:
+                        continue
+                    prop = item.property_ref
+                    loc = item.location or (prop.location if prop else '')
+                    params = {'property': prop.title if prop else item.title}
+                    if loc:
+                        params['location'] = loc
+                    if prop and prop.price is not None:
+                        params['price'] = f'₦{int(prop.price):,}'
+                    video_slides.append({
+                        'id': str(item.pk),
+                        'title': item.title,
+                        'location': loc,
+                        'caption': item.caption,
+                        'video_url': vid_url,
+                        'poster_url': item.get_poster_url(),
+                        'chat_url': f'{tour_chat_base}?{urlencode(params)}',
+                    })
+            else:
+                sample_videos = [
+                    (
+                        'https://cdn.coverr.co/videos/coverr-villa-with-a-swimming-pool-6618/720p.mp4',
+                        'https://cdn.coverr.co/videos/coverr-villa-with-a-swimming-pool-6618/thumbnail?width=1920',
+                    ),
+                    (
+                        'https://cdn.coverr.co/videos/coverr-modern-living-room-5377/720p.mp4',
+                        'https://cdn.coverr.co/videos/coverr-modern-living-room-5377/thumbnail?width=1920',
+                    ),
+                    (
+                        'https://cdn.coverr.co/videos/coverr-luxury-home-exterior-4520/720p.mp4',
+                        'https://cdn.coverr.co/videos/coverr-luxury-home-exterior-4520/thumbnail?width=1920',
+                    ),
+                ]
+                fallback_props = list(public_properties[:3])
+                video_slides = []
+                if fallback_props:
+                    for idx, prop in enumerate(fallback_props):
+                        vid_url, thumb_url = sample_videos[idx % len(sample_videos)]
+                        params = {
+                            'property': prop.title,
+                            'location': prop.location,
+                            'price': f'₦{int(prop.price):,}',
+                        }
+                        video_slides.append({
+                            'id': f'prop-{prop.pk}',
+                            'title': prop.title,
+                            'location': prop.location,
+                            'caption': (prop.description[:140] + '…') if len(prop.description) > 140 else prop.description,
+                            'video_url': vid_url,
+                            'poster_url': prop.image.url if prop.image else thumb_url,
+                            'chat_url': f'{tour_chat_base}?{urlencode(params)}',
+                        })
+                else:
+                    vid_url, thumb_url = sample_videos[0]
+                    params = {'property': 'Signature Residence Walkthrough', 'location': 'Old GRA, Port Harcourt'}
+                    video_slides.append({
+                        'id': 'sample-1',
+                        'title': 'Signature Residence Walkthrough',
+                        'location': 'Old GRA, Port Harcourt',
+                        'caption': 'Explore private residences and chat directly with an admin adviser about any home you like.',
+                        'video_url': vid_url,
+                        'poster_url': thumb_url,
+                        'chat_url': f'{tour_chat_base}?{urlencode(params)}',
+                    })
+            shared_video_id = request.GET.get('video', '').strip()
+            if shared_video_id and len(video_slides) > 1:
+                for idx, slide in enumerate(video_slides):
+                    if slide['id'] == shared_video_id:
+                        video_slides.insert(0, video_slides.pop(idx))
+                        break
+            context['shared_video_id'] = shared_video_id
+            context['video_slides'] = video_slides
             category_titles = {
                 Property.PropertyType.HOUSE: ('Houses', 'Villas, duplexes and family homes'),
                 Property.PropertyType.APARTMENT: ('Apartments', 'Flats, apartments and penthouses'),

@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 
-from homebuyer.models import BlogPost, Property
+from homebuyer.models import BlogPost, Property, PropertyVideo
 
 SEED_PROPERTIES = [
     {
@@ -145,9 +145,72 @@ SEED_BLOGS = [
     },
 ]
 
+SEED_VIDEOS = [
+    {
+        'title': 'Rumueprikom Villa Courtyard Tour',
+        'property_title': 'Rumueprikom Villa',
+        'defaults': {
+            'location': 'Old GRA, Port Harcourt',
+            'video_url': 'https://cdn.coverr.co/videos/coverr-villa-with-a-swimming-pool-6618/720p.mp4',
+            'poster_url': 'https://cdn.coverr.co/videos/coverr-villa-with-a-swimming-pool-6618/thumbnail?width=1920',
+            'caption': 'Step through the private landscaped courtyard, poolside terrace, and sunlit living spaces.',
+            'order': 1,
+            'published': True,
+        },
+    },
+    {
+        'title': 'Azubuogu Residence Waterfront Estate',
+        'property_title': 'Azubuogu Residence',
+        'defaults': {
+            'location': 'Peter Odili Road, Port Harcourt',
+            'video_url': 'https://cdn.coverr.co/videos/coverr-modern-living-room-5377/720p.mp4',
+            'poster_url': 'https://cdn.coverr.co/videos/coverr-modern-living-room-5377/thumbnail?width=1920',
+            'caption': 'Expansive reception rooms, double-height glazing, and gated waterfront serenity.',
+            'order': 2,
+            'published': True,
+        },
+    },
+    {
+        'title': 'Woji Glass House Architectural Walk',
+        'property_title': 'Woji Glass House',
+        'defaults': {
+            'location': 'Woji, Port Harcourt',
+            'video_url': 'https://cdn.coverr.co/videos/coverr-luxury-home-exterior-4520/720p.mp4',
+            'poster_url': 'https://cdn.coverr.co/videos/coverr-luxury-home-exterior-4520/thumbnail?width=1920',
+            'caption': 'Contemporary glass-front architecture crafted for bright indoor-outdoor entertaining.',
+            'order': 3,
+            'published': True,
+        },
+    },
+    {
+        'title': 'GRA Garden Retreat Walkthrough',
+        'property_title': 'GRA Garden Retreat',
+        'defaults': {
+            'location': 'Old GRA, Port Harcourt',
+            'video_url': 'https://cdn.coverr.co/videos/coverr-backyard-swimming-pool-6598/720p.mp4',
+            'poster_url': 'https://cdn.coverr.co/videos/coverr-backyard-swimming-pool-6598/thumbnail?width=1920',
+            'caption': 'Quiet tree-lined garden residence with private patio and serene lounge views.',
+            'order': 4,
+            'published': True,
+        },
+    },
+    {
+        'title': 'Sky Residence 4801 Penthouse Preview',
+        'property_title': 'Sky Residence 4801',
+        'defaults': {
+            'location': 'GRA Phase 2, Port Harcourt',
+            'video_url': 'https://cdn.coverr.co/videos/coverr-modern-kitchen-interior-4518/720p.mp4',
+            'poster_url': 'https://cdn.coverr.co/videos/coverr-modern-kitchen-interior-4518/thumbnail?width=1920',
+            'caption': 'Chef-grade kitchen, private lift foyer, and elevated panoramic views across GRA Phase 2.',
+            'order': 5,
+            'published': True,
+        },
+    },
+]
+
 
 class Command(BaseCommand):
-    help = 'Seed initial properties and blog posts without duplicating existing records.'
+    help = 'Seed initial properties, blog posts, and house videos without duplicating existing records.'
 
     def handle(self, *args, **options):
         created_props = 0
@@ -168,8 +231,21 @@ class Command(BaseCommand):
             if created:
                 created_blogs += 1
 
+        created_videos = 0
+        for item in SEED_VIDEOS:
+            defaults = dict(item['defaults'])
+            prop = Property.objects.filter(title=item['property_title']).first()
+            if prop:
+                defaults['property_ref'] = prop
+            _, created = PropertyVideo.objects.get_or_create(
+                title=item['title'],
+                defaults=defaults,
+            )
+            if created:
+                created_videos += 1
+
         self.stdout.write(
             self.style.SUCCESS(
-                f'Seed complete: {created_props} properties added, {created_blogs} blogs added.'
+                f'Seed complete: {created_props} properties added, {created_blogs} blogs added, {created_videos} videos added.'
             )
         )

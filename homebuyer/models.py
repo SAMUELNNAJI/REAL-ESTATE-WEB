@@ -46,6 +46,7 @@ class Property(models.Model):
     description = models.TextField(blank=True)
     image = models.ImageField(upload_to='properties/%Y/%m/', blank=True, null=True)
     featured = models.BooleanField(default=False)
+    in_estate = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -54,6 +55,15 @@ class Property(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def filter_categories(self):
+        if self.property_type == self.PropertyType.APARTMENT:
+            return 'apartments'
+        estate_tag = 'estates' if self.in_estate else 'off-estate'
+        if self.property_type == self.PropertyType.HOUSE:
+            return f'villas {estate_tag}'
+        return estate_tag
 
 
 class SavedProperty(models.Model):
@@ -112,6 +122,15 @@ class BlogPost(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def filter_categories(self):
+        if self.property_type == self.PropertyType.APARTMENT:
+            return 'apartments'
+        estate_tag = 'estates' if self.in_estate else 'off-estate'
+        if self.property_type == self.PropertyType.HOUSE:
+            return f'villas {estate_tag}'
+        return estate_tag
 
 
 class BlogComment(models.Model):
@@ -175,6 +194,46 @@ class NewsletterSubscriber(models.Model):
 
     def __str__(self):
         return self.email
+
+
+class PropertyVideo(models.Model):
+    title = models.CharField(max_length=180)
+    location = models.CharField(max_length=180, blank=True)
+    property_ref = models.ForeignKey(
+        Property,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='videos',
+    )
+    video = models.FileField(upload_to='property_videos/%Y/%m/', blank=True)
+    video_url = models.URLField(blank=True)
+    poster = models.ImageField(upload_to='property_videos/posters/%Y/%m/', blank=True, null=True)
+    poster_url = models.URLField(blank=True)
+    caption = models.TextField(max_length=320, blank=True)
+    published = models.BooleanField(default=True)
+    order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('order', '-created_at')
+
+    def get_video_url(self):
+        if self.video:
+            return self.video.url
+        return self.video_url
+
+    def get_poster_url(self):
+        if self.poster:
+            return self.poster.url
+        if self.poster_url:
+            return self.poster_url
+        if self.property_ref and self.property_ref.image:
+            return self.property_ref.image.url
+        return ''
+
+    def __str__(self):
+        return self.title
 
 
 class ContactInquiry(models.Model):

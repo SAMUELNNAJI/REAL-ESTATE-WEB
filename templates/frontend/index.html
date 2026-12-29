@@ -119,7 +119,7 @@
         <div class="category-list" id="category-list">
           {% for category in property_categories %}
             <a class="property-category category-{{ category.value }}" href="properties.html?property_type={{ category.value|urlencode }}" aria-label="Browse {{ category.count }} {{ category.title|lower }}">
-              <div class="category-image category-image-{{ category.value }}"><b>{{ category.count }} {{ category.count|pluralize:"home,homes" }}</b></div>
+              <div class="category-image category-image-{{ category.value }}"><b>{{ category.count }} {% if category.value == 'land' %}{{ category.count|pluralize:"land,lands" }}{% else %}{{ category.count|pluralize:"home,homes" }}{% endif %}</b></div>
               <h3>{{ category.title }}</h3>
               <p>{{ category.description }}</p>
             </a>
@@ -156,13 +156,89 @@
         </div>
       </section>
 
+      <section class="video-showcase" id="video-showcase" aria-labelledby="video-showcase-title">
+        <div class="video-showcase-head">
+          <div>
+            <p class="eyebrow">video house displays</p>
+            <h2 id="video-showcase-title">Walk through <i>signature</i> residences</h2>
+          </div>
+          <div class="video-carousel-controls">
+            <span class="video-counter"><b data-video-current>1</b> / <span data-video-total>{{ video_slides|length }}</span></span>
+            <button class="video-prev" type="button" aria-label="Previous video"><svg class="ui-icon icon-arrow-left" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-left"></use></svg></button>
+            <button class="video-next" type="button" aria-label="Next video"><svg class="ui-icon icon-arrow-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-right"></use></svg></button>
+          </div>
+        </div>
+        <div class="video-cinema-stage">
+          <div class="video-carousel" data-video-carousel>
+            <div class="video-track" data-video-track>
+              {% for item in video_slides %}
+                <article class="video-slide{% if forloop.first %} is-active{% endif %}" data-video-slide data-video-id="{{ item.id }}">
+                  <div class="video-player-frame">
+                    <video class="showcase-video" playsinline muted loop preload="metadata"{% if item.poster_url %} poster="{{ item.poster_url }}"{% endif %}>
+                      <source src="{{ item.video_url }}" type="video/mp4" />
+                    </video>
+                    <div class="video-cinema-scrim" aria-hidden="true"></div>
+                    <div class="video-top-bar">
+                      <span class="video-live-badge"><i></i> House Walkthrough</span>
+                      <span class="video-index-pill">{{ forloop.counter|stringformat:"02d" }} / {{ video_slides|length|stringformat:"02d" }}</span>
+                    </div>
+                    <button class="fb-play-btn" type="button" data-video-play aria-label="Play video">
+                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5L8 5.5z" fill="currentColor"></path></svg>
+                    </button>
+                    <button class="video-volume-btn" type="button" data-video-volume aria-label="Unmute video" aria-pressed="false">
+                      <svg class="vol-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+                      <svg class="vol-unmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                    </button>
+                    <div class="video-glass-overlay">
+                      <div class="video-glass-copy">
+                        {% if item.location %}
+                          <span class="video-location"><svg class="ui-icon icon-location" aria-hidden="true" focusable="false"><use href="icons.svg#location"></use></svg> {{ item.location }}</span>
+                        {% endif %}
+                        <h3>{{ item.title }}</h3>
+                        {% if item.caption %}<p>{{ item.caption }}</p>{% endif %}
+                      </div>
+                      <div class="video-overlay-actions">
+                        <button class="video-share-btn" type="button" data-video-share="{{ item.id }}" data-video-title="{{ item.title }}" aria-label="Share {{ item.title }}">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                          <span>Share</span>
+                        </button>
+                        <a class="video-tour-link" href="{{ item.chat_url }}">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" focusable="false"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                          Chat Admin
+                          <svg class="ui-icon icon-arrow-up-right" aria-hidden="true" focusable="false"><use href="icons.svg#arrow-up-right"></use></svg>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+            {% if video_slides|length > 1 %}
+              <div class="video-thumb-strip" role="tablist" aria-label="Select house video">
+                {% for item in video_slides %}
+                  <button class="video-thumb-card{% if forloop.first %} is-active{% endif %}" type="button" data-video-dot="{{ forloop.counter0 }}" aria-label="Watch {{ item.title }}">
+                    <span class="video-thumb-preview"{% if item.poster_url %} style="background-image: url('{{ item.poster_url }}');"{% endif %}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5L8 5.5z" fill="currentColor"></path></svg>
+                    </span>
+                    <span class="video-thumb-meta">
+                      <b>{{ item.title }}</b>
+                      <small>{{ item.location|default:"Port Harcourt" }}</small>
+                    </span>
+                  </button>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+
       <section class="featured-listings" id="featured-listings" aria-labelledby="featured-title">
         <p class="eyebrow">featured properties</p><h2 id="featured-title">A short list of <i>uncommon</i> homes</h2>
-        <div class="listing-toolbar"><div class="listing-tabs property-filters" role="group" aria-label="Filter properties"><button class="active" type="button" data-filter="all" aria-pressed="true">All homes</button><button type="button" data-filter="villas" aria-pressed="false">Villas</button><button type="button" data-filter="penthouses" aria-pressed="false">Penthouses</button><button type="button" data-filter="estates" aria-pressed="false">Estates</button><button type="button" data-filter="modern" aria-pressed="false">Modern</button></div><span>Showing <b data-range-start>1</b>–<b data-range-end>6</b> of <b data-visible-count>{{ featured_properties|length }}</b> home{{ featured_properties|length|pluralize }} · <b data-saved-count>0</b> saved</span></div>
+        <div class="listing-toolbar"><div class="listing-tabs property-filters" role="group" aria-label="Filter properties"><button class="active" type="button" data-filter="all" aria-pressed="true">All homes</button><button type="button" data-filter="villas" aria-pressed="false">Villas</button><button type="button" data-filter="off-estate" aria-pressed="false">Off-Estate Houses</button><button type="button" data-filter="estates" aria-pressed="false">Estates</button><button type="button" data-filter="apartments" aria-pressed="false">Stand Alone Apartments</button></div><span>Showing <b data-range-start>1</b>–<b data-range-end>6</b> of <b data-visible-count>{{ featured_properties|length }}</b> home{{ featured_properties|length|pluralize }} · <b data-saved-count>0</b> saved</span></div>
         <p class="properties-empty" hidden>No homes match that filter.</p>
         <div class="listing-grid property-grid">
           {% for property in featured_properties %}
-            <article class="home-card" data-category="{% if property.property_type == 'house' %}villas{% elif property.property_type == 'apartment' %}penthouses{% elif property.property_type == 'commercial' %}modern{% else %}estates{% endif %}">
+            <article class="home-card" data-category="{{ property.filter_categories }}">
               <div class="home-photo {% if not property.image %}{% cycle 'home-one' 'home-two' 'home-three' 'home-four' 'home-five' 'home-six' %}{% endif %}"{% if property.image %} style="background-image: url('{{ property.image.url }}');"{% endif %}>
                 <b><svg class="ui-icon icon-sparkle" aria-hidden="true" focusable="false"><use href="icons.svg#sparkle"></use></svg> {% if property.featured %}Featured{% else %}{{ property.get_status_display }}{% endif %}</b>
                 <form class="property-save-form" method="post" action="{% url 'homebuyer:toggle_saved_property' property.pk %}" data-property-id="{{ property.pk }}">
@@ -196,7 +272,7 @@
       <section class="about-section" id="about" aria-labelledby="about-title">
         <p class="eyebrow">about us</p><h2 id="about-title">A home is more than an address. It is the setting for your ambitions, the backdrop to your everyday life, and an investment in what comes next.</h2>
         <p class="about-intro">Built for Rivers State, our agents know the streets, the homes and the details that turn a property search into a confident next step.</p>
-        <div class="benefits"><article><b><svg class="ui-icon icon-diamond" aria-hidden="true" focusable="false"><use href="icons.svg#diamond"></use></svg></b><h3>Curated Listings</h3><p>We personally inspect every home before it reaches our private collection.</p><strong>Only homes we believe in</strong></article><article><b><svg class="ui-icon icon-location" aria-hidden="true" focusable="false"><use href="icons.svg#location"></use></svg></b><h3>Prime Locations</h3><p>Local knowledge across Port Harcourt’s most sought-after neighbourhoods.</p><strong>Rivers State specialists</strong></article><article><b><svg class="ui-icon icon-guidance" aria-hidden="true" focusable="false"><use href="icons.svg#guidance"></use></svg></b><h3>Private Guidance</h3><p>One adviser from the first call to keys, inspections and closing.</p><strong>Replies within 15 minutes</strong></article><article><b><svg class="ui-icon icon-lock" aria-hidden="true" focusable="false"><use href="icons.svg#lock"></use></svg></b><h3>Off-Market Access</h3><p>Some of our best opportunities never appear on public portals.</p><strong>Private listings first</strong></article></div>
+        <div class="benefits"><article><b><svg class="ui-icon icon-diamond" aria-hidden="true" focusable="false"><use href="icons.svg#diamond"></use></svg></b><h3>Curated Listings</h3><p>We personally inspect every home before it reaches our private collection.</p><strong>Only homes we believe in</strong></article><article><b><svg class="ui-icon icon-location" aria-hidden="true" focusable="false"><use href="icons.svg#location"></use></svg></b><h3>Prime Locations</h3><p>Local knowledge across Port Harcourt’s most sought-after neighbourhoods.</p><strong>Rivers State specialists</strong></article><article><b><svg class="ui-icon icon-guidance" aria-hidden="true" focusable="false"><use href="icons.svg#guidance"></use></svg></b><h3>Private Guidance</h3><p>One adviser from the first call to keys, inspections and closing.</p><strong>Replies within 15 minutes</strong></article><article><b><svg class="ui-icon icon-lock" aria-hidden="true" focusable="false"><use href="icons.svg#lock"></use></svg></b><h3>Verified Titles</h3><p>Every property undergoes legal and title verification so you buy with confidence.</p><strong>Clear, vetted titles</strong></article></div>
         <div class="viewing-feature">
           <video class="viewing-video" aria-hidden="true" muted playsinline loop preload="metadata" poster="https://cdn.coverr.co/videos/coverr-villa-with-a-swimming-pool-6618/thumbnail?width=1920">
             <source src="https://cdn.coverr.co/videos/coverr-villa-with-a-swimming-pool-6618/720p.mp4" type="video/mp4" />
